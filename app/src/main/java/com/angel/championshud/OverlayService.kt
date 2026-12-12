@@ -23,6 +23,7 @@ import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
@@ -65,7 +66,7 @@ class OverlayService : Service() {
     private lateinit var bubble: FrameLayout
     private lateinit var bubbleLp: WindowManager.LayoutParams
     /** Blanco con la X que aparece solo mientras se arrastra la burbuja. */
-    private var closeTarget: TextView? = null
+    private var closeTarget: View? = null
     private lateinit var badge: TextView
 
     private var panel: FrameLayout? = null
@@ -138,14 +139,14 @@ class OverlayService : Service() {
         bubble = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#E60D0B18"))
-                setStroke((2 * dp).toInt(), Color.parseColor("#B8FF3C"))
+                setColor(Color.parseColor("#F0D93A24"))
+                setStroke((2 * dp).toInt(), Color.parseColor("#FFFFFF"))
             }
             alpha = 0.72f
         }
         badge = TextView(this).apply {
             text = "HUD"
-            setTextColor(Color.parseColor("#B8FF3C"))
+            setTextColor(Color.parseColor("#FFFFFF"))
             textSize = 11f
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
@@ -258,15 +259,13 @@ class OverlayService : Service() {
     private fun showCloseTarget() {
         if (closeTarget != null) return
         val size = (64 * dp).toInt()
-        val view = TextView(this).apply {
-            text = "✕"
-            setTextColor(Color.parseColor("#FFF6E6"))
-            textSize = 22f
-            gravity = Gravity.CENTER
+        val view = ImageView(this).apply {
+            setImageResource(R.drawable.ic_close)
+            scaleType = ImageView.ScaleType.CENTER
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#CC7E1D42"))
-                setStroke((2 * dp).toInt(), Color.parseColor("#E0678F"))
+                setColor(Color.parseColor("#E66E1438"))
+                setStroke((2 * dp).toInt(), Color.parseColor("#FF86AD"))
             }
             alpha = 0f
         }
@@ -332,8 +331,8 @@ class OverlayService : Service() {
         val container = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 cornerRadius = 20 * dp
-                setColor(Color.parseColor("#4D0D0B18"))
-                setStroke((1 * dp).toInt(), Color.parseColor("#3A2A55"))
+                setColor(Color.parseColor("#4D090E22"))
+                setStroke((1 * dp).toInt(), Color.parseColor("#66D93A24"))
             }
             clipToOutline = true
             alpha = 0f

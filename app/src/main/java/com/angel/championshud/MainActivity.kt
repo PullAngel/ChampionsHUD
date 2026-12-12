@@ -39,12 +39,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var launch: Button
     private lateinit var hint: TextView
 
-    private val bg = Color.parseColor("#0B0A14")
-    private val card = Color.parseColor("#171331")
+    private val bg = Color.parseColor("#090E22")
+    private val card = Color.parseColor("#1F1E52")
     private val accent = Color.parseColor("#C7F03F")
-    private val cream = Color.parseColor("#FFF6E6")
-    private val muted = Color.parseColor("#9A93B8")
-    private val faint = Color.parseColor("#5A5480")
+    private val cream = Color.parseColor("#F6F7FF")
+    private val muted = Color.parseColor("#C3C4E6")
+    private val faint = Color.parseColor("#8F90BB")
 
     private val projection = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -190,7 +190,7 @@ class MainActivity : AppCompatActivity() {
         val notify = canNotify()
 
         fun line(done: Boolean, title: String, why: String) =
-            (if (done) "  ✓  " else "  •  ") + title + "\n       " + why
+            (if (done) "[OK]  " else "[  ]  ") + title + "\n       " + why
 
         status.text = listOf(
             line(overlay, "Dibujar sobre el juego",

@@ -10,11 +10,11 @@
    Layout pensado para HORIZONTAL: el panel es más ancho que alto, así que la
    navegación va en un riel lateral y el alto se reserva para datos. */
 :root{
-  --ink:#140B1E;
-  --foe:#7E1D42; --foe-2:#5A0F2E; --foe-pill:#D6437A; --foe-row:#E0678F;
-  --ally:#2F3AA8; --ally-2:#1E2578; --ally-pill:#4E5AD8;
-  --pick:#C7F03F; --cream:#FFF6E6; --dim:#C9A8B8; --faint:#8E7A92;
-  --hp1:#9BE04A; --hp2:#DCF03C; --warn:#FFB03A; --sure:#5BE8C4; --bad:#FF6B7A;
+  --ink:#10131f;--shell:#d93a24;--scan:#7ff3ff;
+  --foe:#6e1438;--foe-2:#4c0c27;--foe-pill:#d6437a;--foe-row:#ff86ad;
+  --ally:#1f1e52;--ally-2:#181742;--ally-pill:#6f61e0;
+  --pick:#c7f03f;--cream:#f6f7ff;--dim:#c3c4e6;--faint:#8f90bb;
+  --hp1:#b6f23a;--hp2:#2fc427;--warn:#ffc04a;--sure:#63ecc6;--bad:#ff7280;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -257,6 +257,78 @@ input[type=text]{width:100%;background:rgba(0,0,0,.30);color:var(--cream);border
 .sp u{text-decoration:none;width:42px;text-align:right;font-size:10px;font-weight:800;
   font-variant-numeric:tabular-nums}
 .hide{display:none}
+
+/* ═══ Tema "Rotom" (decisión #27) ═══
+   Carcasa roja + pantalla de vidrio oscuro. Encima del juego: violeta = tuyo,
+   carmesí = rival y verde lima = seleccionado, los mismos códigos que usa
+   Champions. Las capas van casi opacas porque detrás hay fuego y luces. */
+@font-face{font-family:"Atkinson";src:url("fonts/atkinson.woff2") format("woff2");font-weight:200 800}
+@font-face{font-family:"Atkinson";src:url("fonts/atkinson-italic.woff2") format("woff2");font-weight:200 800;font-style:italic}
+body{font-family:"Atkinson",system-ui,sans-serif;background:rgba(9,14,34,.62);
+  border:3px solid var(--shell);border-radius:18px}
+.ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;
+  stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter}
+.ic .f{fill:currentColor;stroke:none}
+
+.rail{width:54px;flex:0 0 54px;gap:4px;padding:6px;border-right:2px solid #7d160e;
+  background:linear-gradient(165deg,#f4593c,#b32416)}
+.rail::before{content:"";width:18px;height:18px;flex:0 0 18px;margin:0 auto 2px;border-radius:50%;
+  border:2px solid #fff;background:radial-gradient(circle at 35% 35%,#fff,#5fe4ff 35%,#0a6f9c);
+  animation:lente 3.2s ease-in-out infinite}
+@keyframes lente{50%{box-shadow:0 0 9px #7ff3ff}}
+@media (prefers-reduced-motion:reduce){.rail::before{animation:none}}
+.rail .tab{border-radius:7px;background:rgba(60,6,0,.38);border:1px solid rgba(255,255,255,.22);
+  color:#fff;gap:2px;letter-spacing:.02em}
+.rail .tab .ic{width:16px;height:16px}
+.rail .tab[data-on="1"]{background:#c9f8ff;border-color:#fff;color:#06242c}
+
+.mark{display:flex;align-items:center;gap:5px;color:var(--scan)}
+.ico{border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(30,40,78,.92)}
+.ico .ic{width:14px;height:14px}
+
+.card,.card.d{background:rgba(31,30,82,.9);border:1px solid rgba(150,140,255,.55);border-radius:9px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.4)}
+.card.d{background:rgba(14,30,54,.9);border-color:rgba(127,243,255,.34)}
+.card.f{background:rgba(96,16,48,.92);border-color:rgba(255,110,160,.55)}
+.hd,.card.f .hd{display:flex;align-items:center;gap:5px;margin:0 0 6px;padding:0 0 4px;border-radius:0;
+  background:none;color:var(--scan);border-bottom:1px solid rgba(127,243,255,.28)}
+.card.f .hd{color:#ffb3cd;border-color:rgba(255,150,185,.35)}
+.hd::before{content:"";width:4px;height:9px;background:currentColor;transform:skewX(-14deg)}
+.hd .cf3,.hd .cswap{margin-left:auto}
+
+.row,.row:nth-child(even),.pl{border-radius:5px;background:rgba(255,255,255,.1);border-left:2px solid rgba(255,255,255,.22)}
+.row:nth-child(even){background:rgba(255,255,255,.05)}
+.p,.qp,.sel,input[type=text],.btn,.spdseg button,.abc button,.sheet .op,.wstep,.wtog{border-radius:5px}
+.p,.qp,.sel{border:1px solid rgba(255,255,255,.18);background:rgba(6,8,26,.5)}
+.p[data-on="1"],.qp[data-on="1"],.sel:active{background:var(--pick);border-color:#f2ffc0;color:var(--ink)}
+.btn{background:linear-gradient(#8f82f5,#5a4bd0);border:1px solid #c4bcff}
+.btn:active,.btn.g{background:var(--pick);border-color:#f2ffc0;color:var(--ink)}
+.sheet{background:rgba(9,14,34,.97)}
+.cf3{border-radius:4px}
+.cf3 i .ic{width:9px;height:9px;stroke-width:2.6}
+.note::before{width:6px;height:8px;margin-top:2px;flex:0 0 6px;content:"";background:var(--pick);
+  clip-path:polygon(0 0,100% 50%,0 100%)}
+
+/* Selector de rival: el cursor marca el elegido, como en los menús clásicos */
+.mon{border-radius:7px;background:rgba(112,20,56,.94);border:2px solid rgba(255,110,160,.45)}
+.mon[data-on="1"]{border-color:var(--pick);box-shadow:0 0 8px rgba(199,240,63,.55)}
+.mon[data-on="1"]::before{content:"";position:absolute;left:2px;top:3px;width:5px;height:7px;
+  background:var(--pick);clip-path:polygon(0 0,100% 50%,0 100%)}
+.mon .fg .ic{width:9px;height:9px}
+
+/* Barras de HP: verde, amarillo y rojo, con borde y brillo, como en el juego */
+.hpbox .hpwrap{height:14px}
+.hpbg{border-radius:4px;background:#14152c;border:1px solid #e8e6ff}
+.hpfill{border-radius:2px;margin:2px;background:linear-gradient(#b6f23a 0 45%,#2fc427 45%)}
+.hpbox.low .hpfill{background:linear-gradient(#ffe766 0 45%,#e0a800 45%)}
+.hpbox.crit .hpfill{background:linear-gradient(#ff9a7a 0 45%,#dc2f1e 45%)}
+.hplab u{font-style:italic;font-size:15px}
+.knob{width:5px;height:19px;margin:-9.5px 0 0 -2.5px;border-radius:2px;border:1px solid #14152c}
+
+.tys{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
+.tys i{font-style:normal;font-size:6.5px;font-weight:800;letter-spacing:.03em;color:#fff;
+  padding:1px 3px;border-radius:2px;border:1px solid rgba(0,0,0,.35);text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.mon .tys{display:flex;justify-content:center;margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -268,24 +340,52 @@ input[type=text]{width:100%;background:rgba(0,0,0,.30);color:var(--cream);border
      que la pestaña se nombra desde su voz, no desde la del jugador.
      Unicode a propósito por ahora: liviano y sin problema de licencia — el
      set propio con revisión legal está anotado en `future.md`. -->
+<!-- Iconos propios (decisión #27): dibujados para este HUD, trazo de 24x24. -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-preview" viewBox="0 0 24 24"><path d="M3 4h7v4H3zM3 10h7v4H3zM3 16h7v4H3zM14 4h7v4h-7zM14 10h7v4h-7zM14 16h7v4h-7z"/></symbol>
+<symbol id="i-field" viewBox="0 0 24 24"><path d="M6 5h12l4 14H2zM4 12h16"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-foe" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="6"/><circle class="f" cx="12" cy="12" r="1.8"/></symbol>
+<symbol id="i-team" viewBox="0 0 24 24"><path d="M4 3h16v12l-8 6-8-6zM8 8h8M8 12h8"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></symbol>
+<symbol id="i-setup" viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><path d="M12 4h6v6h-6zM6 14h6v6H6z"/></symbol>
+<symbol id="i-compact" viewBox="0 0 24 24"><path d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M7 3h10M9 3v7l-3 4h12l-3-4V3M12 14v8"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h11l5 5v6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path class="f" d="M12 7l7 10H5z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path class="f" d="M12 17 5 7h14z"/></symbol>
+<symbol id="i-atk" viewBox="0 0 24 24"><path d="M4 20 18 6M10 5h9v9"/></symbol>
+<symbol id="i-def" viewBox="0 0 24 24"><path d="M4 4h16v9l-8 8-8-8z"/></symbol>
+<symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 12l8-9 8 9M4 21l8-9 8 9"/></symbol>
+<symbol id="i-shiny" viewBox="0 0 24 24"><path class="f" d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 22 20H2zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-seen" viewBox="0 0 24 24"><path d="M2 12l5-6h10l5 6-5 6H7z"/><circle class="f" cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-infer" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-odds" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-10"/></symbol>
+<symbol id="i-maybe" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" stroke-dasharray="4 3"/></symbol>
+</svg>
 <nav class="rail">
-  <button class="tab" data-tab="pre"><i>⚑</i>PREVIA</button>
-  <button class="tab" data-tab="field" data-on="1"><i>⬢</i>CAMPO</button>
-  <button class="tab" data-tab="foe"><i>▲</i>RIVAL</button>
-  <button class="tab" data-tab="mine"><i>▼</i>TUYO</button>
-  <button class="tab" data-tab="calc"><i>÷</i>CALC</button>
-  <button class="tab" data-tab="set"><i>⚙</i></button>
+  <button class="tab" data-tab="pre"><svg class="ic"><use href="#i-preview"/></svg>PREVIEW</button>
+  <button class="tab" data-tab="field" data-on="1"><svg class="ic"><use href="#i-field"/></svg>FIELD</button>
+  <button class="tab" data-tab="foe"><svg class="ic"><use href="#i-foe"/></svg>RIVAL</button>
+  <button class="tab" data-tab="mine"><svg class="ic"><use href="#i-team"/></svg>TEAM</button>
+  <button class="tab" data-tab="calc"><svg class="ic"><use href="#i-calc"/></svg>CALC</button>
+  <button class="tab" data-tab="set"><svg class="ic"><use href="#i-setup"/></svg>SETUP</button>
 </nav>
 
 <div class="main">
   <div class="top">
-    <div class="mark">HUD/CHAMPIONS</div>
+    <div class="mark">CHAMPIONS HUD</div>
     <div class="grow"></div>
-    <button class="ico" id="bZip">◱</button>
+    <button class="ico" id="bZip" aria-label="Zip"><svg class="ic"><use href="#i-compact"/></svg></button>
     <button class="ico" id="bTurn" title="Siguiente turno">▸</button>
-    <button class="ico" id="bPin">⇱</button>
-    <button class="ico" id="bScan">↻</button>
-    <button class="ico" id="bShut">×</button>
+    <button class="ico" id="bPin" aria-label="Pin"><svg class="ic"><use href="#i-pin"/></svg></button>
+    <button class="ico" id="bScan" aria-label="Scan"><svg class="ic"><use href="#i-scan"/></svg></button>
+    <button class="ico" id="bShut" aria-label="Shut"><svg class="ic"><use href="#i-close"/></svg></button>
   </div>
   <div class="body" id="body"></div>
 </div>
@@ -299,8 +399,8 @@ input[type=text]{width:100%;background:rgba(0,0,0,.30);color:var(--cream);border
    con 32 SP y alineación que sube da 203 = floor((153+32)*1.1). Si fuera después
    daría 200. Confirmado con 10 stats de 6 Pokémon distintos. */
 const LVL=50, IV=31, SP_MAX=32, SP_POOL=66, SP_AFTER_NAT=false;
-const STN=["PS","Atq","Def","AtqEsp","DefEsp","Vel"];
-const BON=["Atq","Def","AtqEsp","DefEsp","Vel"];   // etapas: sin PS
+const STN=["HP","Atk","Def","SpA","SpD","Spe"];
+const BON=["Atk","Def","SpA","SpD","Spe"];   // etapas: sin PS
 
 const hpOf=(b,sp)=>Math.floor((2*b+IV)*LVL/100)+LVL+10+sp;
 const stOf=(b,sp,nat)=>SP_AFTER_NAT
@@ -1628,8 +1728,10 @@ function carryToNextGame(oldTeam,newTeam){
      probable  — prior de meta, datos de torneo
      posible   — solo sabemos que puede aprenderlo (learnset); no dice nada
                  sobre qué tan probable es, y por eso es el más apagado. */
-const CONF={visto:["●","visto","v"],deducido:["◐","deducido","d"],
-  probable:["○","probable","p"],posible:["◇","posible","q"]};
+/** Icono del sprite propio (ver <symbol> en el body). */
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const CONF={visto:[ic("seen"),"visto","v"],deducido:[ic("infer"),"deducido","d"],
+  probable:[ic("odds"),"probable","p"],posible:[ic("maybe"),"posible","q"]};
 /** Marca de confianza: símbolo Y palabra, siempre las dos juntas. Angel
     corrigió la propuesta que dejaba solo el símbolo — la marca sola se lee
     más rápido pero hay que aprenderla primero. */
@@ -2845,7 +2947,7 @@ function finishOwnScan(){
   return `<div class="card${errors.length?" f":""}"><span class="hd">Captura de equipo<em>${esc(destino)}</em></span>
     <div class="msg${errors.length?" w":""}">${errors.length
       ?`Cargué ${leidos} de 6, con avisos:<br>${errors.map(esc).join("<br>")}`
-      :`Cargué los ${leidos} sin problemas.`} Revisá y corregí en TUYO si hace falta.</div>
+      :`Cargué los ${leidos} sin problemas.`} Revisá en TEAM.</div>
     ${mote.length?`<div class="msg" style="margin-top:5px">${mote.map(esc).join("<br>")}</div>`:""}
     ${natCalculada.length?`<div class="msg" style="margin-top:5px">
       <b>Naturaleza deducida</b> ${confTag("deducido")} — sale de la cuenta entre el valor que
@@ -2856,7 +2958,7 @@ function finishOwnScan(){
       valores dan exacto sin ningún ±10%.</div>`:""}
     ${sinNaturaleza.length?`<div class="msg w" style="margin-top:5px">
       <b>Naturaleza sin determinar</b> en ${esc(sinNaturaleza.join(", "))}: quedaron en neutra
-      (sin ±10%). Ponela a mano en TUYO → <em>Sube</em> / <em>Baja</em> — cambia daño y
+      (sin ±10%). Cargala en TEAM → <em>+ Nature</em> / <em>− Nature</em> — cambia daño y
       velocidad, conviene hacerlo antes de calcular nada.</div>`:""}</div>`;
 }
 
@@ -2879,7 +2981,7 @@ function resetTurns(){
 function sel(list,val,lab,apply,title,deco){
   const id="s"+Object.keys(REG).length;
   REG[id]={list,val,lab,apply,title:title||"",deco};
-  return `<button class="sel" data-sel="${id}"><b>${esc(lab(val))}</b><i>▼</i></button>`;
+  return `<button class="sel" data-sel="${id}"><b>${esc(lab(val))}</b><i>${ic("down")}</i></button>`;
 }
 /* Pintor para listas de movimientos: banda del color del tipo y, debajo,
    categoría y potencia. Sin esto era imposible encontrar nada. */
@@ -2907,7 +3009,7 @@ function vSheet(){
   }
   return `<div class="sheet" id="sheet"><div class="sh"><b>${esc(P.title)}</b>
     <span style="font-size:9px;color:var(--faint)">${P.list.length}</span>
-    <button class="ico" data-shx="1">×</button></div>${jump}
+    <button class="ico" data-shx="1">${ic("close")}</button></div>${jump}
     <div class="list">${P.list.map((x,i)=>{
       const d=P.deco?P.deco(x):null;
       const ini=((P.lab(x)||"")[0]||"").toUpperCase();
@@ -2926,12 +3028,30 @@ function render(){
       ${dbg("UI-01",(e&&e.stack)||(e&&e.message)||e)}</div>`;
   }
   try{ wire() }catch(e){}
+  try{ paintTypes() }catch(e){}
   $("#bPin").dataset.on=B.pinned?"1":"0";
   $("#bZip").dataset.on=B.compact?"1":"0";
   $("#bTurn").innerHTML=`<span style="font-size:10px;font-weight:800">T${B.turn}</span>`;
   $("#bTurn").onpointerdown=()=>{tHold=setTimeout(()=>{tHold=0;buzz(1);resetTurns()},600)};
   $("#bTurn").onpointerup=$("#bTurn").onpointercancel=()=>{if(tHold)clearTimeout(tHold)};
   document.querySelectorAll(".rail .tab").forEach(x=>x.dataset.on=x.dataset.tab===B.tab?"1":"0");
+}
+/* Etiquetas de tipo junto a cada especie (decisión #27). Solo decora lo ya
+   pintado: busca por nombre en SPD y no toca estado. */
+const TYPE_COLOR={NOR:"#8d8f8d",FIR:"#e0522c",WAT:"#2f7fe6",ELE:"#c79a00",GRA:"#3a9436",ICE:"#2aa7c4",
+  FIG:"#d06c10",POI:"#8c3fc4",GRO:"#9a5c22",FLY:"#5f8fce",PSY:"#e0356a",BUG:"#7f8d10",ROC:"#8f8760",
+  GHO:"#69416f",DRA:"#4a5fd0",DAR:"#4e474e",STE:"#478aa2",FAI:"#cf5bcf"};
+function paintTypes(){
+  const by={};
+  for(const d in SPD){const s=S(d);by[nm(+d)]=s.t;by[s.n]=s.t}
+  document.querySelectorAll(".mon b,.qp,.p,.sel b,.hplab b").forEach(el=>{
+    const t=by[el.textContent.trim()];
+    if(!t||el.dataset.ty)return;
+    el.dataset.ty="1";
+    const w=document.createElement("span");w.className="tys";
+    t.forEach(c=>{const i=document.createElement("i");i.textContent=c;i.style.background=TYPE_COLOR[c]||"#666";w.appendChild(i)});
+    el.matches(".p,.qp")?el.appendChild(w):el.after(w);
+  });
 }
 function renderInner(){
   $("#body").innerHTML=(B.compact?vCompact()
@@ -3195,8 +3315,8 @@ function wcOf(x){
     ${x.me?"":`<button class="wtog" data-wsc="${idx}" data-on="${t.scarf?1:0}">Scarf</button>`}
     <button class="wtog" data-wtw="${side}:${idx}" data-on="${t.tw?1:0}">TW</button>
     <div class="wstep">
-      <button data-wst="${side}:${idx}:-1">▾</button><span>${t.stage>0?"+":""}${t.stage}</span>
-      <button data-wst="${side}:${idx}:1">▴</button>
+      <button data-wst="${side}:${idx}:-1">${ic("down")}</button><span>${t.stage>0?"+":""}${t.stage}</span>
+      <button data-wst="${side}:${idx}:1">${ic("up")}</button>
     </div></div>`;
 }
 function vSpeedSimple(so){
@@ -3206,8 +3326,8 @@ function vSpeedSimple(so){
     // al número, que es lo primero que se mira, con su propio color para
     // no confundirla con el valor real de ahora mismo.
     const mega=x.megaV==null?"":typeof x.megaV==="number"
-      ?`<s style="color:var(--sure)">◆ mega ${x.megaV}</s>`
-      :`<s style="color:var(--sure)">◆ mega ${x.megaV.min}–${x.megaV.max}</s>`;
+      ?`<s style="color:var(--sure)">${ic("mega")} mega ${x.megaV}</s>`
+      :`<s style="color:var(--sure)">${ic("mega")} mega ${x.megaV.min}–${x.megaV.max}</s>`;
     return `<div class="row" style="padding:4px 8px">
     <b style="color:${x.me?"var(--pick)":"var(--foe-row)"}">${i+1}. ${esc(x.n)}</b>
     <u>${x.me?x.v:x.lo+"–"+x.hi}${mega}</u>${wcOf(x)}</div>`;
@@ -3251,7 +3371,7 @@ function vSpeedDetail(so){
   const nTiers=Math.max(1,...chips.map(c=>c.tier+1));
   const chipsHtml=chips.map(c=>{
     const x=c.x;
-    const mega=x.megaV!=null?`<s>◆${typeof x.megaV==="number"?x.megaV:x.megaV.min+"–"+x.megaV.max}</s>`:"";
+    const mega=x.megaV!=null?`<s>${ic("mega")}${typeof x.megaV==="number"?x.megaV:x.megaV.min+"–"+x.megaV.max}</s>`:"";
     return `<div class="spdchip" style="left:${c.leftPct}%;top:${c.tier*16}px">
       <b>${esc(x.n)}</b><u>${x.v}</u>${mega}</div>`;
   }).join("");
@@ -3283,7 +3403,7 @@ function vSpeedDetail(so){
       <div class="area">${bars}${megaBand}</div>
       <u style="font-size:9.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cream)">${x.lo}–${x.hi}</u>
       ${wcOf(x)}</div>
-    <div class="dlab">${esc(lab)}${x.megaV?" · ◆ mega si evoluciona":""}</div>`;
+    <div class="dlab">${esc(lab)}${x.megaV?" · "+ic("mega")+" mega si evoluciona":""}</div>`;
   }).join("");
 
   return `<div class="spdaxis">${axisHtml}</div>
@@ -3365,23 +3485,23 @@ function calcResolve(c){
 function vPre(){
   const so=fullSpeedOrder(), th=topThreats();
   if(!so.length&&!th.length)
-    return `<div class="card"><div class="msg">Escaneá al rival con ↻ y cargá tu equipo en MÍO.</div></div>`;
+    return `<div class="card"><div class="msg">Escaneá al rival (${ic("scan")}) y cargá tu TEAM.</div></div>`;
 
-  let h=`<div class="card"><span class="hd">Quién pega primero<em>los 12, sin efectos de campo todavía</em></span>
+  let h=`<div class="card"><span class="hd">Speed tiers<em>los 12, sin field</em></span>
     <div class="spdseg">
       <button data-spdview="simple" data-on="${SPD_VIEW==="simple"?1:0}">Simple</button>
       <button data-spdview="detail" data-on="${SPD_VIEW==="detail"?1:0}">Detallada</button>
     </div>
     ${SPD_VIEW==="detail"?vSpeedDetail(so):vSpeedSimple(so)}</div>`;
   h+=`
-  <div class="card f"><span class="hd">Lo que más te puede doler<em>su mejor golpe contra tu peor respuesta</em></span>
+  <div class="card f"><span class="hd">Threats<em>su mejor hit vs tu peor check</em></span>
     ${th.length?th.map(t=>{const vd=verdict(t.r,t.r.maxHP);
       // De dónde salió el movimiento. Sin esta marca los tres niveles se leían
       // igual y "posible" parecía una amenaza confirmada.
       const marca=confTag({visto:"visto",meta:"probable",posible:"posible"}[t.src]);
       return `<div class="row"><b>${esc(nm(t.f.dex))}<s>a ${esc(nm(myDex(t.m)))} · ${esc(mvName(t.r.move))}</s></b>
         ${marca}<u class="${vd.cls}">${vd.txt}</u></div>`}).join("")
-      :`<div class="msg">Todavía no hay con qué calcular. Tocá ↻ para leer al rival y cargá tu equipo en TUYO.</div>`}</div>`;
+      :`<div class="msg">Sin datos para el calc. Escaneá al rival (${ic("scan")}) y cargá tu TEAM.</div>`}</div>`;
 
   // Predicción de team preview (quién va a sacar cada uno): por ahora el
   // algoritmo no acierta lo suficiente como para ser útil (feedback real de
@@ -3393,7 +3513,7 @@ function vPre(){
   const bring=foeBringOrder();
   if(bring.length){
     const n=META.sourceCounts?.teams;
-    h+=`<div class="card f" style="margin-top:10px"><span class="hd">Probable que traiga${confTag("probable")}</span>
+    h+=`<div class="card f" style="margin-top:10px"><span class="hd">Back probable${confTag("probable")}</span>
       ${bring.map((x,i)=>{
         // Pedido de Angel (2026-08-06): mientras está team preview abierto,
         // ver de una con quién suele ir CADA rival y con qué movimientos
@@ -3417,7 +3537,7 @@ function vPre(){
   // puramente descriptivo, así que se reusan tal cual para "Por qué".
   const mtx=previewMatrix();
   if(mtx){
-    h+=`<div class="card"><span class="hd">Cómo te va contra cada uno<em>tu equipo, contra los ${mtx.foes.length} más probables</em></span>
+    h+=`<div class="card"><span class="hd">Matchups<em>tu team vs los ${mtx.foes.length} más probables</em></span>
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:9.5px">
       <tr><td></td>${mtx.foes.map(f=>`<td style="text-align:center;padding:3px;font-weight:800;color:var(--foe-row)">${esc(nm(f.dex))}</td>`).join("")}</tr>
       ${mtx.mine.map(m=>{
@@ -3427,15 +3547,15 @@ function vPre(){
             const toThem=best(myDex(m),f.dex,{...ctxFor("me"),aStat:st,aItem:m.item==="—"?null:m.item,aAb:m.abil,dHP:0,dSP:0},pool);
             const fromThem=best(f.dex,myDex(m),{...ctxFor("them"),aItem:f.item,aAb:f.abil,dStat:st,dAb:m.abil},foeMoves(f));
             const vTo=verdict(toThem,toThem?toThem.maxHP:0),vFrom=verdict(fromThem,fromThem?fromThem.maxHP:0);
-            return `<td style="text-align:center;padding:3px"><div class="${vTo.cls}">→${vTo.txt}</div><div class="${vFrom.cls}">←${vFrom.txt}</div></td>`;
+            return `<td style="text-align:center;padding:3px"><div class="${vTo.cls}">${ic("atk")} ${vTo.txt}</div><div class="${vFrom.cls}">${ic("def")} ${vFrom.txt}</div></td>`;
           }).join("")}</tr>`;
       }).join("")}
       </table></div>
-      <div class="msg" style="margin-top:5px">→ lo que le hacés · ← lo que te hace</div></div>`;
+      <div class="msg" style="margin-top:5px">${ic("atk")} tu daño · ${ic("def")} daño recibido</div></div>`;
   }
   const p=predict();
   if(p&&p.notes.length){
-    h+=`<div class="card d"><span class="hd">Claves de este cruce</span>
+    h+=`<div class="card d"><span class="hd">Notas del matchup</span>
       ${p.notes.map(n=>`<div class="note">${esc(n)}</div>`).join("")}</div>`;
   }
   return h;
@@ -3453,7 +3573,7 @@ function hpBar(id,label,val){
 function vCompact(){
   const mine=(B.doubles?B.mine:[B.mine[0]]).filter(i=>MY[i]);
   const foes=(B.doubles?B.foe:[B.foe[0]]).filter(i=>B.team[i]?.dex);
-  if(!mine.length||!foes.length)return `<div class="card"><div class="msg">Elegí quién está en campo desde la pestaña CAMPO.</div></div>`;
+  if(!mine.length||!foes.length)return `<div class="card"><div class="msg">Elegí los activos en la pestaña FIELD.</div></div>`;
   const fi=Math.min(B.focus,mine.length-1);
   const m=MY[mine[fi]];
   const S1=suggest(mine[fi],fi,mine,foes);
@@ -3484,16 +3604,16 @@ function vCompact(){
       `<button class="p" data-fc="${i}" data-on="${i===fi?1:0}">${esc(nm(myDex(MY[mi])))}</button>`).join("")}
       ${mine.map((mi,i)=>`<span class="p" style="background:none;padding:5px 4px">${B.hp["m"+i]??100}%</span>`).join("")}</div></div>
   ${alerta?`<div class="card f" style="padding:6px 8px"><div class="msg" style="color:var(--cream)">${alerta.texto}</div></div>`:""}
-  <div class="card"><span class="hd">Tus ataques<em>qué hace cada uno</em></span>
+  <div class="card"><span class="hd">Tus moves<em>damage calc</em></span>
     ${S1.length?S1.map(x=>{const vd=x.dmg?verdict(x.dmg,x.cur):null;return`<div class="pl"><i class="b">${x.slot+1}</i>
       <b>${esc(mvName(x.k))}${x.tgt?` <span style="color:var(--foe-row)">→ ${esc(x.tgt)}</span>`:""}<s>${esc(x.why)}</s></b>
       <u class="${vd?vd.cls:"no"}">${vd?vd.txt:"apoyo"}</u></div>`}).join("")
-      :`<div class="msg">Cargá los movimientos de ${esc(nm(myDex(m)))} en MÍO.</div>`}</div>
+      :`<div class="msg">Cargá los moves de ${esc(nm(myDex(m)))} en TEAM.</div>`}</div>
   <div class="cols">
-    <div class="card f" style="padding:8px"><span class="hd">Te hacen</span>
+    <div class="card f" style="padding:8px"><span class="hd">Daño recibido</span>
       ${worst?`<div class="row"><b>${esc(nm(worst.f.dex))}<s>${esc(mvName(worst.r.move))}</s></b>
         <u class="${wv.cls}">${wv.txt}<s>${wv.pct}</s></u></div>`:`<div class="msg">—</div>`}</div>
-    <div class="card d" style="padding:8px"><span class="hd">Orden</span>
+    <div class="card d" style="padding:8px"><span class="hd">Turn order</span>
       ${spd.slice(0,4).map((x,i)=>`<div class="row" style="padding:4px 8px">
         <b style="color:${x.me?"var(--pick)":"var(--foe-row)"}">${i+1}. ${esc(x.n)}</b>
         <u>${Math.abs(x.v)}</u></div>`).join("")}</div></div>`;
@@ -3507,14 +3627,14 @@ function vCompact(){
    sigue editable ahí, nunca desaparece del todo. */
 function vBrought(){
   const empty=!B.myBrought.length&&!B.team.some(f=>f.brought);
-  return `<div class="card d"><span class="hd">Quién entra${empty?"":"<em>tocá para corregir o sumar</em>"}</span>
-    <div class="cap">Los que sacó el rival</div>
+  return `<div class="card d"><span class="hd">Leads y back${empty?"":"<em>tocá para editar</em>"}</span>
+    <div class="cap">Rival</div>
     <div class="pills">${B.team.map((f,i)=>f.dex?
       `<button class="p" data-brf="${i}" data-on="${f.brought?1:0}">${esc(nm(f.dex))}</button>`:"").join("")}</div>
-    <div class="cap" style="margin-top:6px">Los que sacaste vos</div>
+    <div class="cap" style="margin-top:6px">Tu team</div>
     <div class="pills">${MY.map((m,i)=>
       `<button class="p" data-brm="${i}" data-on="${B.myBrought.includes(i)?1:0}">${esc(nm(myDex(m)))}</button>`).join("")}</div>
-    ${empty?`<div class="msg" style="margin-top:5px">Marcá quién entró de cada lado. Con eso solo, ya calculo velocidad, daño y amenazas.</div>`:""}</div>`;
+    ${empty?`<div class="msg" style="margin-top:5px">Marcá los que entraron de cada lado para calcular speed, daño y threats.</div>`:""}</div>`;
 }
 
 function vField(){
@@ -3537,30 +3657,30 @@ function vField(){
   const showBroughtOnTop=broughtFoes().length<needFoes||B.myBrought.length<4;
   let h=showBroughtOnTop?brought:"";
 
-  h+=`<div class="card d"><span class="hd">Turno ${B.turn}<em>${B.doubles?"dobles":"individual"}</em></span>
-    <div class="cols"><div><div class="cap">Tus activos</div>
+  h+=`<div class="card d"><span class="hd">Turn ${B.turn}<em>${B.doubles?"Doubles":"Singles"}</em></span>
+    <div class="cols"><div><div class="cap">Activos</div>
       ${(B.doubles?[0,1]:[0]).map(i=>`<div style="margin-bottom:3px">${
         sel(mineBrought,B.mine[i],j=>nm(myDex(MY[j])),v=>{B.mine[i]=+v;save()},"Tu activo")}</div>`).join("")}</div>
-    <div><div class="cap">Rivales</div>
+    <div><div class="cap">Rival</div>
       ${(B.doubles?[0,1]:[0]).map(i=>`<div style="margin-bottom:3px">${
-        sel(foesBrought,B.foe[i],j=>nm(B.team[j].dex)+(B.team[j].out?" ✕":""),
+        sel(foesBrought,B.foe[i],j=>nm(B.team[j].dex)+(B.team[j].out?" (KO)":""),
           v=>{B.foe[i]=+v;syncFoe();save()},"Rival en campo")}</div>`).join("")}</div></div></div>`;
 
   h+=`<div class="cols">
-    <div class="card"><span class="hd">Tus PS</span>
+    <div class="card"><span class="hd">Tu HP</span>
       ${mine.map((mi,i)=>hpBar("m"+i,nm(myDex(MY[mi])),B.hp["m"+i]??100)).join("")}</div>
-    <div class="card f"><span class="hd">PS rival</span>
+    <div class="card f"><span class="hd">HP rival</span>
       ${foes.map((fi,i)=>hpBar("f"+i,nm(B.team[fi].dex),B.hp["f"+i]??100)).join("")}</div></div>`;
 
   // estados y etapas del activo elegido
   const keys=[...mine.map((mi,i)=>["m"+i,nm(myDex(MY[mi]))]),...foes.map((fi,i)=>["f"+i,nm(B.team[fi].dex)])];
   const ak=keys.some(k=>k[0]===B.apick)?B.apick:(keys[0]?.[0]||"m0");
   const a=A(ak);
-  h+=`<div class="card d"><span class="hd">Estado y etapas</span>
+  h+=`<div class="card d"><span class="hd">Status y boosts</span>
     <div class="pills" style="margin-bottom:5px">${keys.map(([k,n])=>
       `<button class="p" data-ap="${k}" data-on="${k===ak?1:0}">${esc(n)}</button>`).join("")}</div>
     <div class="pills" style="margin-bottom:6px">${STATUS.map(s=>
-      `<button class="p" data-sta="${s}" data-on="${(a.sta||"—")===s?1:0}">${s}</button>`).join("")}</div>
+      `<button class="p" data-sta="${s}" data-on="${(a.sta||"—")===s?1:0}">${({quemado:"BRN",paralizado:"PAR",envenenado:"PSN",dormido:"SLP",congelado:"FRZ"})[s]||s}</button>`).join("")}</div>
     <div class="cols">${BON.map((n,i)=>`<div class="bo"><b>${n}</b><div class="st">
       <button data-bo="${i}" data-d="-1">−</button>
       <u class="${a.bo[i]>0?"up":a.bo[i]<0?"dn":""}">${a.bo[i]>0?"+":""}${a.bo[i]}</u>
@@ -3568,7 +3688,7 @@ function vField(){
     ${a.sta==="quemado"?`<div class="msg w" style="margin-top:4px">Quemado: su daño físico va a la mitad.</div>`:""}
     ${a.sta==="paralizado"?`<div class="msg w" style="margin-top:4px">Paralizado: velocidad a la mitad.</div>`:""}</div>`;
 
-  h+=`<div class="card"><span class="hd">Daño de ida y vuelta<em>→ lo que le hacés · ← lo que te hace</em></span>
+  h+=`<div class="card"><span class="hd">Damage calc<em>${ic("atk")} tu daño · ${ic("def")} daño recibido</em></span>
     <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:9.5px">
     <tr><td></td>${foesBrought.map(fi=>`<td style="text-align:center;padding:3px;font-weight:800;color:var(--foe-row)">${esc(nm(B.team[fi].dex))}</td>`).join("")}</tr>
     ${mineBrought.map(mi=>{
@@ -3581,15 +3701,15 @@ function vField(){
           const fromThem=best(f.dex,myDex(m),{...ctxFor("them"),aItem:f.item,aAb:f.abil,aBo:df.bo,aSta:df.sta,
             dStat:statsOf(m),dAb:m.abil,dBo:am.bo},foeMoves(f));
           const vTo=verdict(toThem,toThem?toThem.maxHP:0),vFrom=verdict(fromThem,fromThem?fromThem.maxHP:0);
-          return `<td style="text-align:center;padding:3px"><div class="${vTo.cls}">→${vTo.txt}</div><div class="${vFrom.cls}">←${vFrom.txt}</div></td>`;
+          return `<td style="text-align:center;padding:3px"><div class="${vTo.cls}">${ic("atk")} ${vTo.txt}</div><div class="${vFrom.cls}">${ic("def")} ${vFrom.txt}</div></td>`;
         }).join("")}</tr>`;
     }).join("")}
     </table></div>
-    ${mineBrought.length&&foesBrought.length?"":`<div class="msg" style="margin-top:5px">Marcá quién entró, más abajo, para ver esta tabla.</div>`}</div>`;
+    ${mineBrought.length&&foesBrought.length?"":`<div class="msg" style="margin-top:5px">Marcá los activos para ver la tabla.</div>`}</div>`;
 
   h+=`<div class="cols">
-    <div class="card d"><span class="hd">Velocidad</span>${vSpeed(mine,foes)}</div>
-    <div class="card d"><span class="hd">Campo</span>${vChips()}</div></div>`;
+    <div class="card d"><span class="hd">Speed</span>${vSpeed(mine,foes)}</div>
+    <div class="card d"><span class="hd">Field</span>${vChips()}</div></div>`;
   if(!showBroughtOnTop)h+=brought;
   return h;
 }
@@ -3617,7 +3737,7 @@ function vSpeed(mine,foes){
     <b style="color:${x.k==="me"?"var(--pick)":"var(--foe-row)"}">${esc(x.n)}</b>
     <u class="${x.sure?"cf":""}">${x.lo!==undefined&&shown(x.lo)!==shown(x.v)?shown(x.lo)+"–"+shown(x.v):shown(x.v)}</u>
     ${x.tag?`<span class="p" data-on="1" style="padding:2px 7px">${x.tag}</span>`:""}</div>`).join("")
-    +(B.tr>0?`<div class="msg w" style="margin-top:4px">Espacio Raro ${B.tr}: el lento va primero.</div>`:"");
+    +(B.tr>0?`<div class="msg w" style="margin-top:4px">Trick Room ${B.tr}: orden invertido.</div>`:"");
 }
 
 function vChips(){
@@ -3625,20 +3745,20 @@ function vChips(){
   return `<div class="pills">
     ${["sol","lluvia"].map(x=>c("w",x,B.weather===x,x+(B.weather===x?` <em>${B.wTurns}</em>`:""))).join("")}
     ${["eléctrico","hierba","psíquico"].map(x=>c("t",x,B.terrain===x,x.slice(0,4)+(B.terrain===x?` <em>${B.tTurns}</em>`:""))).join("")}
-    ${c("tw","me",B.tw.me>0,"TW vos"+(B.tw.me>0?` <em>${B.tw.me}</em>`:""))}
+    ${c("tw","me",B.tw.me>0,"TW tuyo"+(B.tw.me>0?` <em>${B.tw.me}</em>`:""))}
     ${c("tw","them",B.tw.them>0,"TW rival"+(B.tw.them>0?` <em>${B.tw.them}</em>`:""))}
-    ${c("tr","1",B.tr>0,"Esp. Raro"+(B.tr>0?` <em>${B.tr}</em>`:""))}
-    ${c("sc","me",B.screen.me>0,"Pant. vos"+(B.screen.me>0?` <em>${B.screen.me}</em>`:""))}
-    ${c("sc","them",B.screen.them>0,"Pant. rival"+(B.screen.them>0?` <em>${B.screen.them}</em>`:""))}</div>`;
+    ${c("tr","1",B.tr>0,"TR"+(B.tr>0?` <em>${B.tr}</em>`:""))}
+    ${c("sc","me",B.screen.me>0,"Screens tuyo"+(B.screen.me>0?` <em>${B.screen.me}</em>`:""))}
+    ${c("sc","them",B.screen.them>0,"Screens rival"+(B.screen.them>0?` <em>${B.screen.them}</em>`:""))}</div>`;
 }
 
 function vFoe(){
   const f=B.team[B.pick],sp=f?S(f.dex):null,m=f?metaOf(f.dex):null;
   let h=`<div class="team">${B.team.map((x,i)=>
     `<button class="mon" data-pick="${i}" data-on="${i===B.pick?1:0}" data-out="${x.out?1:0}">
-      <span class="fg">${x.shiny?"✦":(!x.dex||x.confidence<CONF_MIN)?"⚠":x.itemSure?"●":""}</span>
+      <span class="fg">${x.shiny?ic("shiny"):(!x.dex||x.confidence<CONF_MIN)?ic("warn"):x.itemSure?ic("seen"):""}</span>
       <b>${esc(nm(x.dex))}</b><s>${S(x.dex)?S(x.dex).s[5]:"—"}</s></button>`).join("")}</div>`;
-  if(!f||!sp)return h+`<div class="card f"><div class="msg">Escaneá la vista previa con ↻.</div></div>`;
+  if(!f||!sp)return h+`<div class="card f"><div class="msg">Escaneá el team preview (${ic("scan")}).</div></div>`;
   const r=spdRange(f),ruledOut=abilitiesRuledOut(B.pick);
   h+=`<div class="cols"><div class="card f"><span class="hd">${esc(sp.n)}<em>${m?m.usage+"%":"sin datos"}</em></span>
     <div class="cap" style="margin-top:2px">${f.confidence<CONF_MIN?"¿Mal leído? Corregí acá":"Especie"}</div>
@@ -3653,39 +3773,39 @@ function vFoe(){
       logEvent("speciesCorrected",{foe:B.pick,dex:+v,was:antes});
       save()
     },"Corregir especie")}
-    ${f.shiny?`<div class="row"><b>Variocolor</b><u class="cf">✦</u></div>`:""}
-    ${whyRow("speed","Velocidad",`${r.min}–${r.max}${confTag(f.spdSure?"deducido":"probable")}`,
+    ${f.shiny?`<div class="row"><b>Variocolor</b><u class="cf">${ic("shiny")}</u></div>`:""}
+    ${whyRow("speed","Spe",`${r.min}–${r.max}${confTag(f.spdSure?"deducido":"probable")}`,
       f.spdSure?"cf":"",speedHypothesis(B.pick).byEvent)}
-    ${whyRow("item","Objeto",f.item
+    ${whyRow("item","Item",f.item
       ?esc(itName(f.item))+confTag(f.itemSure?"visto":itemHypothesis(B.pick).level==="deduced"?"deducido":"probable")
       :"todavía no sabés",f.itemSure?"cf":"no",itemHypothesis(B.pick).byEvent)}
-    ${whyRow("abil","Habilidad",f.abil?esc(abilName(f.abil))+confTag("visto"):"todavía no sabés",
+    ${whyRow("abil","Ability",f.abil?esc(abilName(f.abil))+confTag("visto"):"todavía no sabés",
       f.abil?"cf":"no",abilityHypothesis(B.pick).byEvent,f.abil&&ABIL_DESC[f.abil])}
     ${!f.abil&&ruledOut.value.length?whyRow("abilRuledOut","Ya sabés que no tiene",
       ruledOut.value.map(k=>esc(abilName(k))).join(", "),"",ruledOut.byEvent):""}
     ${f.bulk?whyRow("bulk","Lo que aguanta",
       `PS ${f.bulk.hp[0]}–${f.bulk.hp[1]} · Def ${f.bulk.df[0]}–${f.bulk.df[1]}${confTag("deducido")}`,"cf",f.bulk.byEvent):""}</div>
-  <div class="card d"><span class="hd">Anotá lo que viste<em>cuanto más marques, mejor calcula</em></span><div class="pills">
-      <button class="p" data-obs="fast">Se movió antes</button>
-      <button class="p" data-obs="slow">Se movió después</button>
-      <button class="p" data-obs="out">${f.out?"Revivir":"Debilitado"}</button>
-      ${MY.some(x=>x.abil==="intimidate")?`<button class="p" data-obs="intimidateHit">Le bajó el Ataque con Intimidación</button>`:""}</div>
-    <div class="cap" style="margin-top:7px">Deducir lo que aguanta</div>
+  <div class="card d"><span class="hd">Scouting<em>cada dato afina el calc</em></span><div class="pills">
+      <button class="p" data-obs="fast">Outspeedeó</button>
+      <button class="p" data-obs="slow">Fue más lento</button>
+      <button class="p" data-obs="out">${f.out?"Revivir":"KO"}</button>
+      ${MY.some(x=>x.abil==="intimidate")?`<button class="p" data-obs="intimidateHit">Recibió Intimidate</button>`:""}</div>
+    <div class="cap" style="margin-top:7px">Inferir bulk</div>
     <div class="f3">${sel(MY.map((m,j)=>j),B.obs.a,j=>nm(myDex(MY[j])),v=>{B.obs.a=+v;save()},"Con cuál")}
     ${sel(dmgPool(myDex(MY[B.obs.a]||MY[0])),B.obs.m,mvName,v=>{B.obs.m=v;save()},"Con qué movimiento",decoMove)}
     ${sel([...Array(20).keys()].map(i=>(i+1)*5),B.obs.p,x=>x+"%",v=>{B.obs.p=+v;save()},"Cuánto le bajó")}</div>
     <button class="btn" id="oGo" style="margin-top:5px">Calcular</button>
-    <div class="msg" id="oOut" style="margin-top:5px">Poné cuánto le bajó de verdad y descarto los repartos que no dan ese número.</div></div></div>`;
-  h+=`<div class="card"><span class="hd">Habilidad<em>tocá la que confirmes</em></span><div class="pills">${
+    <div class="msg" id="oOut" style="margin-top:5px">Cargá el % real de daño y descarto los spreads que no cierran.</div></div></div>`;
+  h+=`<div class="card"><span class="hd">Ability<em>tocá para confirmar</em></span><div class="pills">${
     abilsOf(f.dex).map(ab=>{const out=ruledOut.value.includes(ab);
       return `<button class="p" data-fab="${esc(ab)}" data-on="${f.abil===ab?1:0}"${
         out?' style="opacity:.45;text-decoration:line-through"':""}>${esc(abilName(ab))}${
       (m?.abilities||[]).find(x=>x[0]===ab)?`<em>${(m.abilities.find(x=>x[0]===ab))[1]}%</em>`:""}</button>`}).join("")}</div>
-    ${f.abil==="intimidate"?`<div class="msg w" style="margin-top:5px">Al entrar baja −1 el Ataque de tus dos activos. Marcalo en CAMPO → Estado y etapas.</div>`:""}</div>`;
+    ${f.abil==="intimidate"?`<div class="msg w" style="margin-top:5px">Intimidate: −1 Atk a tus dos activos. Marcalo en FIELD → Status y boosts.</div>`:""}</div>`;
   if(m){
-    h+=`<div class="cols"><div class="card"><span class="hd">Objetos que suele llevar${confTag("probable")}</span><div class="pills">${
+    h+=`<div class="cols"><div class="card"><span class="hd">Items comunes${confTag("probable")}</span><div class="pills">${
       m.items.map(([i,p])=>`<button class="p" data-item="${esc(i)}" data-on="${f.item===i?1:0}">${esc(i)}<em>${p}%</em></button>`).join("")}</div></div>
-    <div class="card"><span class="hd">Ataques que suele llevar${confTag("probable")}</span><div class="pills">${
+    <div class="card"><span class="hd">Moves comunes${confTag("probable")}</span><div class="pills">${
       m.moves.map(([i,p])=>`<button class="p" data-mvk="${esc(i)}" data-on="${f.moves.includes(i)?1:0}">${esc(i)}<em>${p}%</em></button>`).join("")}</div></div></div>`;
     if((m.topNatures||[]).length||(m.topEvSpreads||[]).length){
       // Sprint 2.7 (roadmap.md, cruce con Champions Battle Data): naturaleza
@@ -3695,15 +3815,15 @@ function vFoe(){
       // inventaría una combinación que el dato no sostiene. Van separados,
       // con la marca "○" de prior de meta (product.md, sistema de
       // confianza) — nunca ◆ Deducido, architecture.md §10.1.1.
-      h+=`<div class="card"><span class="hd">Cómo suele venir${confTag("probable")}</span>
+      h+=`<div class="card"><span class="hd">Natures y spreads${confTag("probable")}</span>
         ${(m.topNatures||[]).slice(0,3).map(n=>`<div class="row"><b>${esc(n.name)}${
           n.statUp?`<s>↑${esc(n.statUp)} ↓${esc(n.statDown)}</s>`:""}</b><u>${n.pct}%</u></div>`).join("")}
-        ${(m.topEvSpreads||[]).slice(0,3).map(s=>`<div class="row"><b>${s.sp.join("/")}<s>PS/Atq/Def/AtqEsp/DefEsp/Vel</s></b><u>${s.pct}%</u></div>`).join("")}
-        <div class="msg" style="margin-top:5px">La naturaleza y el reparto se miden por separado: que los dos sean los más comunes no significa que vayan juntos.</div></div>`;
+        ${(m.topEvSpreads||[]).slice(0,3).map(s=>`<div class="row"><b>${s.sp.join("/")}<s>HP/Atk/Def/SpA/SpD/Spe</s></b><u>${s.pct}%</u></div>`).join("")}
+        <div class="msg" style="margin-top:5px">Nature y spread se miden por separado: los más comunes no siempre van juntos.</div></div>`;
     }
     if(m.sets){
       const cs=compatibleSets(f);
-      h+=`<div class="card"><span class="hd">Combinaciones completas<em>${
+      h+=`<div class="card"><span class="hd">Sets completos<em>${
         f.moves.filter(x=>MV[x]).length?`quedan ${cs.length} de ${m.sets.length}`:"las que más se repiten en torneo"}</em>${confTag("probable")}</span>
         ${cs.map(s=>`<div class="row"><b>${s.moves.map(k=>esc(mvName(k))).join(" · ")}</b><u>${s.pct}%</u></div>`).join("")}
         ${!cs.length?`<div class="msg">Ninguna combinación conocida incluye todo lo que ya le viste. Debe estar usando algo fuera de lo común.</div>`:""}</div>`;
@@ -3724,7 +3844,7 @@ function vFoe(){
     el contador, en vez de fingir un número. */
 function vMovesPP(f){
   if(!f.moves.length)return "";
-  return `<div class="card"><span class="hd">Ataques que le viste<em>tocá uno para ver qué hace</em>${confTag("visto")}</span>
+  return `<div class="card"><span class="hd">Moves revelados<em>tocá para ver detalle</em>${confTag("visto")}</span>
     ${f.moves.map(k=>{
       const d=mv(k);
       const openKey="mv_"+k;
@@ -3747,18 +3867,18 @@ function vMovesPP(f){
    "evento → hipótesis descartada" llega en el sprint 2.2 (`inference.md`). */
 function vEvidence(i){
   const evs=visibleEvents(i);
-  if(!evs.length)return `<div class="card d"><span class="hd">Qué observamos</span>
+  if(!evs.length)return `<div class="card d"><span class="hd">Battle log</span>
     <div class="msg">Todavía nada de este rival. Lo que marques acá arriba —
     movimientos, objeto, orden de velocidad, daño — queda acá para repasarlo.</div></div>`;
-  return `<div class="card d"><span class="hd">Lo que viste<em>${evs.length} ${evs.length===1?"anotación":"anotaciones"}</em></span>
+  return `<div class="card d"><span class="hd">Battle log<em>${evs.length} ${evs.length===1?"entrada":"entradas"}</em></span>
     ${evs.map(e=>`<div class="row"><b>T${e.turn}<s>${describeEvent(e)}</s></b>${
-      UNDOABLE.has(e.kind)?`<button class="ico" data-undo="${e.id}" title="Deshacer">↺</button>`:""}</div>`).join("")}
-    <div class="msg" style="margin-top:5px">Todo lo que marcaste, en orden. Si te equivocaste en algo, tocá ↺ y se corrige.</div></div>`;
+      UNDOABLE.has(e.kind)?`<button class="ico" data-undo="${e.id}" title="Deshacer">${ic("undo")}</button>`:""}</div>`).join("")}
+    <div class="msg" style="margin-top:5px">Todo lo que marcaste, en orden. Si te equivocaste en algo, tocá ${ic("undo")} y se corrige.</div></div>`;
 }
 
 function vMine(){
   const m=MY[B.mpick],used=m.sp.reduce((a,b)=>a+b,0),left=SP_POOL-used;
-  let h=`<div class="card"><span class="hd">Equipo<em>${TEAMS.length} guardado${TEAMS.length===1?"":"s"}</em></span>
+  let h=`<div class="card"><span class="hd">Teambuilder<em>${TEAMS.length} guardado${TEAMS.length===1?"":"s"}</em></span>
     ${sel(TEAMS.map(t=>t.id),ACTIVE_ID,id=>activeTeamName(id),v=>{
       ACTIVE_ID=+v; MY=activeTeam().team; B.mpick=0; saveMy()
     },"Equipo activo")}
@@ -3768,11 +3888,11 @@ function vMine(){
       <button class="p" id="tDel">Mantené para borrar</button></div>
     <div class="sel" style="margin-top:5px;gap:6px">
       <input type="text" id="tName" value="${esc(activeTeam().name)}" style="flex:1;background:none;border:none;color:var(--cream)">
-      <button class="ico" id="tRen">✓</button></div></div>
+      <button class="ico" id="tRen">${ic("check")}</button></div></div>
   <div class="team">${MY.map((x,i)=>
     `<button class="mon" data-mp="${i}" data-on="${i===B.mpick?1:0}" style="background:var(--ally-2)">
       <b>${esc(nm(myDex(x)))}</b><s>${x.item==="—"?"—":esc(itName(x.item).slice(0,10))}</s></button>`).join("")}</div>
-  <div class="card${OCR_PHASE?" f":""}"><span class="hd">Capturar equipo<em>${OCR_PHASE?"paso 2 de 2":"lee la pantalla del juego"}</em></span>
+  <div class="card${OCR_PHASE?" f":""}"><span class="hd">Importar por captura<em>${OCR_PHASE?"paso 2 de 2":"lee la pantalla del juego"}</em></span>
     <div class="cap">Al terminar, lo leído va a…</div>
     <div class="pills">
       <button class="p" data-ocrt="new" data-on="${OCR_TARGET==="new"?1:0}">Un equipo nuevo</button>
@@ -3787,27 +3907,27 @@ function vMine(){
     <div class="cap">Pokémon</div>${sel(DEXN,m.dex,x=>S(x).n,v=>{m.dex=+v;
       if(!abilsOf(m.dex).includes(m.abil))m.abil=abilsOf(m.dex)[0];
       if(!canMega(m))m.mega=false; saveMy()},"Pokémon")}
-    <div class="cap" style="margin-top:4px">Objeto</div>${sel(ITEMS_A(),m.item,itName,
+    <div class="cap" style="margin-top:4px">Item</div>${sel(ITEMS_A(),m.item,itName,
       v=>{m.item=v; if(!canMega(m))m.mega=false; saveMy()},"Objeto",decoItem)}
-    <div class="cap" style="margin-top:4px">Habilidad${m.mega?` <em style="text-transform:none;font-weight:600;opacity:.7">de la mega</em>`:""}</div>${sel(abilsOf(myDex(m)),m.abil,abilName,
+    <div class="cap" style="margin-top:4px">Ability${m.mega?` <em style="text-transform:none;font-weight:600;opacity:.7">de la mega</em>`:""}</div>${sel(abilsOf(myDex(m)),m.abil,abilName,
       v=>{m.abil=v;saveMy()},"Habilidad")}
     ${canMega(m)?`<div class="pills" style="margin-top:5px">
       <button class="p" data-mega="1" data-on="${m.mega?1:0}">${m.mega?"Megaevolucionado":"Sin megaevolucionar"}</button></div>
       <div class="msg" style="margin-top:3px">Llevar la piedra no es haberla usado. Marcalo cuando megaevolucione de verdad.</div>`:""}
     <div class="f2" style="margin-top:4px">
-      <div><div class="cap">Sube</div>${sel([0,1,2,3,4,5],m.up,i=>i?STN[i]:"— ninguna",
+      <div><div class="cap">+ Nature</div>${sel([0,1,2,3,4,5],m.up,i=>i?STN[i]:"— ninguna",
         v=>{m.up=+v; if(m.up&&m.dn===m.up)m.dn=m.up===1?2:1; saveMy()},"Stat que sube 10%")}</div>
-      <div><div class="cap">Baja</div>${sel([0,1,2,3,4,5],m.dn,i=>i?STN[i]:"— ninguna",
+      <div><div class="cap">− Nature</div>${sel([0,1,2,3,4,5],m.dn,i=>i?STN[i]:"— ninguna",
         v=>{m.dn=+v; if(m.dn&&m.up===m.dn)m.up=m.dn===1?2:1; saveMy()},"Stat que baja 10%")}</div></div>
     ${(!m.up||!m.dn)?`<div class="msg w" style="margin-top:3px">Falta la naturaleza: calculo sin
       el ±10%. La captura no la puede leer — el juego la marca con flechas de color, no con texto.</div>`:""}</div>
-  <div class="card d"><span class="hd">Reparto de puntos<em id="spLeft">quedan ${left}</em></span>
+  <div class="card d"><span class="hd">SP spread<em id="spLeft">quedan ${left}</em></span>
     ${[0,1,2,3,4,5].map(i=>`<div class="sp"><b>${STN[i]}</b>
       <div class="bar"><div class="bg"><div class="fl" style="width:${m.sp[i]/SP_MAX*100}%"></div></div>
         <input type="range" min="0" max="${SP_MAX}" step="1" value="${m.sp[i]}" data-sp="${i}"></div>
       <u>${m.sp[i]} <s style="display:inline;text-decoration:none;color:var(--pick)">${myStat(m,i)}</s></u></div>`).join("")}
     ${left===0?`<div class="msg" style="color:var(--pick)">Usaste los 66 puntos.</div>`:""}</div></div>
-  <div class="card"><span class="hd">Movimientos</span>
+  <div class="card"><span class="hd">Moves</span>
     <div class="cols">${[0,1,2,3].map(i=>
       `<div style="margin-bottom:3px">${sel(["",...movePool(m.dex)],m.moves[i]||"",
         x=>x?mvName(x):"— vacío —",v=>{m.moves[i]=v;saveMy()},
@@ -3815,11 +3935,11 @@ function vMine(){
     ${learnable(m.dex)?"":`<div class="msg" style="margin-top:5px">Faltan los datos de ataques,
       así que te muestro todos los del juego en vez de solo los que este Pokémon aprende.
       ${dbg("DATA-01","dex.json no cargado · learnable("+m.dex+") = null")}</div>`}</div>`;
-  h+=`<div class="card"><span class="hd">Importar equipo<em>pegá hasta 6, reemplaza el equipo activo</em></span>
+  h+=`<div class="card"><span class="hd">Import (paste)<em>hasta 6, reemplaza el team activo</em></span>
     <textarea id="tPaste" rows="5" placeholder="${esc(TEAM_PASTE_PLACEHOLDER)}"
       style="width:100%;background:rgba(0,0,0,.30);color:var(--cream);border:none;
       border-radius:10px;padding:8px;font-family:inherit;font-size:11px;resize:vertical"></textarea>
-    <button class="btn" id="tGo" style="margin-top:5px">Reemplazar equipo</button>
+    <button class="btn" id="tGo" style="margin-top:5px">Importar</button>
     <div class="msg" id="tOut" style="margin-top:5px"></div></div>`;
   return h;
 }
@@ -3855,52 +3975,52 @@ function vCalc(){
   const auto=(m,ov)=>m&&ov===null?` <em style="text-transform:none;font-weight:600;opacity:.7">auto: ${esc(m.side==="mine"?"tuyo":"rival")}</em>`:"";
   const autoSta=c.aStaOv===null&&aStaAuto?` <em style="text-transform:none;font-weight:600;opacity:.7">auto: activo ahora</em>`:"";
   return `<div class="cols">
-    <div class="card"><span class="hd">Atacante<button class="cswap" data-cswap>⇄</button></span>
+    <div class="card"><span class="hd">Atacante<button class="cswap" data-cswap>${ic("swap")}</button></span>
       ${quickPickChips("a",c.atk)}
       <div style="margin-top:4px">${sel(DEXN,c.atk,x=>S(x).n,v=>{c.atk=+v;c.aItemOv=null;c.aAbOv=null;c.aStaOv=null},"Otro Pokémon")}</div>
       <div style="margin-top:3px">${sel(dmgPool(c.atk),c.move,mvName,v=>c.move=v,"Movimiento",decoMove)}</div>
       ${calcSlider("SP","aSP",c.aSP)}
-      <div style="margin-top:3px">${sel([1.1,1,0.9],c.aNat,x=>x==1.1?"Sube":x==1?"Neutra":"Baja",v=>c.aNat=+v,"Alineación")}</div>
-      <div class="cap" style="margin-top:4px">Objeto${auto(aMatch,c.aItemOv)}</div>
+      <div style="margin-top:3px">${sel([1.1,1,0.9],c.aNat,x=>x==1.1?"+ Nature":x==1?"Neutral":"− Nature",v=>c.aNat=+v,"Alineación")}</div>
+      <div class="cap" style="margin-top:4px">Item${auto(aMatch,c.aItemOv)}</div>
       ${sel(ITEMS_A(),aItem,itName,v=>c.aItemOv=v,"Objeto")}
-      <div class="cap" style="margin-top:4px">Habilidad${auto(aMatch,c.aAbOv)}</div>
+      <div class="cap" style="margin-top:4px">Ability${auto(aMatch,c.aAbOv)}</div>
       ${sel(abilsOf(c.atk),aAb,abilName,v=>c.aAbOv=v,"Habilidad")}
-      <div class="cap" style="margin-top:4px">Estado${autoSta}</div>
+      <div class="cap" style="margin-top:4px">Status${autoSta}</div>
       ${sel(STATUS,aStaSel,x=>x,v=>c.aStaOv=v,"Estado")}</div>
     <div class="card f"><span class="hd">Defensor</span>
       ${quickPickChips("d",c.def)}
       <div style="margin-top:4px">${sel(DEXN,c.def,x=>S(x).n,v=>{c.def=+v;c.dItemOv=null;c.dAbOv=null},"Otro Pokémon")}</div>
       ${calcSlider("PS","dHP",c.dHP)}
       ${calcSlider("Def","dSP",c.dSP)}
-      <div style="margin-top:3px">${sel([1.1,1,0.9],c.dNat,x=>x==1.1?"Sube":x==1?"Neutra":"Baja",v=>c.dNat=+v,"Alineación")}</div>
-      <div class="cap" style="margin-top:4px">Objeto${auto(dMatch,c.dItemOv)}</div>
+      <div style="margin-top:3px">${sel([1.1,1,0.9],c.dNat,x=>x==1.1?"+ Nature":x==1?"Neutral":"− Nature",v=>c.dNat=+v,"Alineación")}</div>
+      <div class="cap" style="margin-top:4px">Item${auto(dMatch,c.dItemOv)}</div>
       ${sel(ITEMS_A(),dItem,itName,v=>c.dItemOv=v,"Objeto")}
-      <div class="cap" style="margin-top:4px">Habilidad${auto(dMatch,c.dAbOv)}</div>
+      <div class="cap" style="margin-top:4px">Ability${auto(dMatch,c.dAbOv)}</div>
       ${sel(abilsOf(c.def),dAb,abilName,v=>c.dAbOv=v,"Habilidad")}</div></div>
   <div class="card d"><span class="hd">Resultado</span>
     ${hpBar("calc","PS del defensor",c.cur)}
     ${rowFx(nm(c.atk)+" → "+nm(c.def),mvName(c.move),verdict(r,cur),r,cur)}
-    <div class="pills" style="margin-top:5px"><button class="p" data-c2="crit" data-on="${c.crit?1:0}">Crítico</button>
+    <div class="pills" style="margin-top:5px"><button class="p" data-c2="crit" data-on="${c.crit?1:0}">Crit</button>
       <button class="p" id="cDup">Duplicar</button></div>
-    <div class="cap" style="margin-top:6px">Efectos de campo</div>
+    <div class="cap" style="margin-top:6px">Field</div>
     <div class="pills">
       <button class="p" data-cfield="battle" data-on="${c.field!=="neutral"?1:0}">Los del combate<em>${esc(calcFieldLabel())}</em></button>
       <button class="p" data-cfield="neutral" data-on="${c.field==="neutral"?1:0}">Ninguno</button></div>
     <div class="msg" style="margin-top:4px">${c.field==="neutral"
       ?"Cuenta limpia, sin clima ni pantallas — para armar equipo fuera de combate."
-      :"Usa el clima, el terreno y las pantallas que marcaste en CAMPO."}</div>
-    ${B.doubles&&mv(c.move)?.sp?`<div class="msg" style="margin-top:5px">Formato Dobles (Ajustes) y este movimiento pega a los dos rivales: el daño ya viene con el ×0.75 de repartirlo.</div>`:""}</div>
+      :"Usa weather, terrain y screens marcados en FIELD."}</div>
+    ${B.doubles&&mv(c.move)?.sp?`<div class="msg" style="margin-top:5px">Doubles (SETUP) y este movimiento pega a los dos rivales: el daño ya viene con el ×0.75 de repartirlo.</div>`:""}</div>
   ${CALC_HISTORY.length?`<div class="card d"><span class="hd">Comparar<em>se pierde al recargar la app</em></span>${
     CALC_HISTORY.map(h=>`<div class="row"><b>${esc(h.atk)} → ${esc(h.def)}<s>${esc(h.move)}</s></b>
       <u class="${h.v.cls}">${h.v.txt}<s>${h.v.pct}</s></u>
-      <button class="p" data-cdel="${h.id}" style="margin-left:4px">✕</button></div>`).join("")}</div>`:""}`;
+      <button class="p" data-cdel="${h.id}" style="margin-left:4px">${ic("close")}</button></div>`).join("")}</div>`:""}`;
 }
 
 function vSet(){
   return `<div class="cols">
   <div class="card d"><span class="hd">Formato</span><div class="pills">
-    <button class="p" data-fmt="1" data-on="${B.doubles?1:0}">Dobles</button>
-    <button class="p" data-fmt="0" data-on="${B.doubles?0:1}">Individual</button></div>
+    <button class="p" data-fmt="1" data-on="${B.doubles?1:0}">Doubles</button>
+    <button class="p" data-fmt="0" data-on="${B.doubles?0:1}">Singles</button></div>
     <div class="cap" style="margin-top:8px">Idioma de ataques y objetos</div>
     <div class="pills">
       <button class="p" data-lang="en" data-on="${LANG==="en"?1:0}">English</button>
@@ -3909,16 +4029,16 @@ function vSet(){
       nombres coinciden con lo que ves en pantalla.</div>
     <button class="btn" id="rt" style="margin-top:8px">Volver al turno 1</button>
     <div class="msg" style="margin-top:6px"><b>T${B.turn}</b> avanza el turno y baja los
-      contadores de clima, Tailwind, pantallas y Espacio Raro; mantenelo presionado para
-      volver a T1. <b>◱</b> colapsa el HUD a lo esencial. <b>⇱</b> lo deja fijo para que
-      no se cierre solo a los 16 segundos. <b>↻</b> escanea al rival en la vista previa.</div>
+      contadores de clima, Tailwind, screens y Trick Room; mantenelo presionado para
+      volver a T1. <b>${ic("compact")}</b> colapsa el HUD a lo esencial. <b>${ic("pin")}</b> lo deja fijo para que
+      no se cierre solo a los 16 segundos. <b>${ic("scan")}</b> escanea al rival en la vista previa.</div>
     <button class="btn g" id="rs" style="margin-top:8px">Combate nuevo</button>
     <div class="msg" style="margin-top:5px">Borra turnos, estados y campo. Lo que hayas CONFIRMADO del rival (objeto, habilidad, movimientos vistos) se lleva al juego nuevo — lo deducido o estimado no. Tu equipo no se toca.</div></div>
   <div class="card"><span class="hd">Datos del juego</span>
     <div class="row"><b>Pokémon</b><u class="${DEX?"cf":"k"}">${DEX
       ?Object.keys(DEX.species).length+" especies":"faltan"}</u></div>
-    <div class="row"><b>Ataques</b><u>${Object.keys(MV).length}</u></div>
-    <div class="row"><b>Qué aprende cada uno</b><u class="${LEARN?"cf":"k"}">${LEARN?"sí":"faltan"}</u></div>
+    <div class="row"><b>Moves</b><u>${Object.keys(MV).length}</u></div>
+    <div class="row"><b>Learnsets</b><u class="${LEARN?"cf":"k"}">${LEARN?"sí":"faltan"}</u></div>
     ${DEX?"":`<div class="msg w" style="margin-top:5px">Faltan los datos del juego, así que cada
       Pokémon ofrece todos los ataques en vez de solo los suyos.
       ${dbg("DATA-02","dex.json ausente o ilegible en assets/")}</div>`}</div>
