@@ -22,6 +22,8 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 /**
  * Unica pantalla de la app. Pide los dos permisos que el HUD necesita y se sale
@@ -54,7 +56,7 @@ class MainActivity : AppCompatActivity() {
             moveTaskToBack(true)
         } else {
             status.text = "Sin permiso para leer la pantalla, el HUD no puede reconocer al rival. " +
-                "Podes intentarlo de nuevo cuando quieras."
+                "Podés intentarlo de nuevo cuando quieras."
         }
     }
 
@@ -100,8 +102,8 @@ class MainActivity : AppCompatActivity() {
         })
 
         col.addView(TextView(this).apply {
-            text = "Lee el equipo rival desde la pantalla, calcula el dano real y recuerda " +
-                "todo lo que se fue revelando. La jugada la elegis vos."
+            text = "Lee el equipo rival desde la pantalla, calcula el daño real y recuerda " +
+                "todo lo que se fue revelando. La jugada la elegís vos."
             setTextColor(muted)
             textSize = 14f
             setLineSpacing(0f, 1.4f)
@@ -169,6 +171,14 @@ class MainActivity : AppCompatActivity() {
             isFillViewport = true
             addView(col)
         }
+        // Android 15+ dibuja de borde a borde: sin esto el título queda debajo
+        // de la barra de estado.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
         setContentView(root)
     }
 
@@ -195,21 +205,21 @@ class MainActivity : AppCompatActivity() {
         status.text = listOf(
             line(overlay, "Dibujar sobre el juego",
                 "Es como el HUD aparece encima del combate."),
-            line(notify, "Mostrar una notificacion",
+            line(notify, "Mostrar una notificación",
                 "Android la exige para no cortar la lectura de pantalla."),
             line(false, "Leer la pantalla",
-                "Solo para reconocer los equipos. No sale nada del telefono.")
+                "Solo para reconocer los equipos. No sale nada del teléfono.")
         ).joinToString("\n\n")
 
         launch.text = when {
             !overlay -> "Permitir dibujar sobre el juego"
-            !notify -> "Permitir la notificacion"
+            !notify -> "Permitir la notificación"
             else -> "Activar el HUD"
         }
         hint.text = if (overlay && notify)
-            "Al activarlo, el HUD queda flotando sobre el juego.\nPara cerrarlo, manten presionada la burbuja."
+            "Al activarlo, el HUD queda flotando sobre el juego.\nPara cerrarlo, mantené presionada la burbuja."
         else
-            "Te va a llevar a los ajustes de Android y volves solo."
+            "Te va a llevar a los ajustes de Android y volvés solo."
     }
 
     private fun next() {
