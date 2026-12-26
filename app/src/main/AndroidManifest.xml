@@ -8,6 +8,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Para poder ofrecer "Activar y abrir el juego" (Android 11+ oculta los demás paquetes). -->
+    <queries>
+        <package android:name="jp.pokemon.pokemonchampions" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_hud"

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La lente sola, para la pantalla de carga de Android 12+. El dibujo queda
+     dentro del círculo central, que es lo único que el sistema no recorta. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M144,92a52,52 0,1 0,0 104a52,52 0,1 0,0 -104z"/>
+    <path android:fillColor="#36C6E6"
+        android:pathData="M144,99a45,45 0,1 0,0 90a45,45 0,1 0,0 -90z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M128,116a10,10 0,1 0,0 20a10,10 0,1 0,0 -20z"/>
+</vector>

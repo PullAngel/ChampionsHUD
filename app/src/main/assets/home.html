@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Champions HUD</title>
+<!-- Pantalla de inicio (decisión #28). MainActivity la carga en un WebView y le
+     da el puente `Home`. En un navegador sin puente usa datos inventados:
+     ?e=permisos|listo|activo|cortado, &quieto saltea la apertura. -->
+<style>
+@font-face{font-family:"Atkinson";src:url("fonts/atkinson.woff2") format("woff2");font-weight:200 800}
+:root{--ink:#090e22;--shell:#d93a24;--shell-2:#a82417;--scan:#7ff3ff;--ally:#1f1e52;--ally-2:#181742;
+  --pick:#c7f03f;--cream:#f6f7ff;--dim:#c3c4e6;--warn:#ffc04a;--sure:#63ecc6;
+  --sl:0px;--st:0px;--sr:0px;--sb:0px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{background:var(--ink);color:var(--cream);font:600 14px/1.35 "Atkinson",system-ui,sans-serif;display:flex}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--scan);outline-offset:2px}
+[hidden]{display:none!important}
+.ic{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square}
+
+/* carcasa: marca, acción principal y gestos */
+.shell{flex:0 0 40%;min-width:0;display:flex;flex-direction:column;gap:14px;overflow-y:auto;
+  padding:calc(20px + var(--st)) 22px calc(18px + var(--sb)) max(24px,var(--sl));
+  background:linear-gradient(160deg,#ee4f36,var(--shell) 45%,var(--shell-2));border-right:4px solid #7d170e}
+.brand{display:flex;align-items:center;gap:14px}
+.lens{width:58px;height:58px;flex:none;border-radius:50%;border:4px solid #fff;
+  background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#8fd3e0,#2b7f96 70%)}
+[data-hud=on] .lens{background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#c9fbff,#36c6e6 70%);
+  box-shadow:0 0 0 5px rgba(127,243,255,.3),0 0 26px var(--scan)}
+[data-hud=cut] .lens{background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#ffe2a6,#d98a10 70%)}
+h1{font-size:23px;white-space:nowrap;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.state{font-size:14px;color:#ffe9e4;margin-top:3px}
+.go{display:flex;flex:none;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:6px 16px;border-radius:14px;
+  text-align:center;background:var(--pick);color:#10131f;font-size:17px;font-weight:800;box-shadow:0 4px 0 #7f9d1c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7f9d1c}
+.off{flex:none;min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.55);text-align:center;font-weight:700}
+.msg{font-size:13px;color:#fff;background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px}
+.tips{margin-top:auto;display:grid;gap:5px;font-size:13px;color:#fff}
+
+/* pantalla: lo que conviene revisar antes de jugar */
+.screen{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;
+  padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(18px + var(--sb)) 20px}
+h2{font-size:15px;font-weight:800;color:var(--scan)}
+.card{flex:none;border-radius:14px;padding:12px 14px;background:var(--ally);border:1px solid #3b3a86}
+.row{display:flex;align-items:center;gap:10px}
+.row>:first-child{flex:1;min-width:0}
+.sel{min-height:48px;max-width:60%;padding:0 12px;border-radius:10px;background:var(--ally-2);display:flex;align-items:center;gap:8px;border:1px solid #4a49a0}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.mon{min-width:0;border-radius:9px;background:var(--ally-2);padding:7px 10px}
+.mon b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon small{font-size:12px;color:var(--dim)}
+.mon.w small{color:var(--warn)}
+.mon i{font:800 11px/1 "Atkinson",system-ui;font-style:normal;padding:3px 5px;border-radius:4px;margin-right:4px;color:#fff;text-shadow:0 1px 1px #0008}
+.list{display:grid;gap:6px;margin-top:10px}
+.list button{min-height:48px;padding:0 12px;border-radius:10px;background:var(--ally-2);display:flex;align-items:center;gap:10px;border:1px solid #3b3a86}
+.list button[aria-current=true]{border:2px solid var(--pick)}
+.note{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--dim)}
+.note.w{color:var(--warn)}
+.step{flex:none;display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:9px 14px;border-radius:12px;background:var(--ally);border:1px solid #3b3a86}
+.step span{flex:1}.step small{display:block;font-size:13px;color:var(--dim);font-weight:500}
+.step .ic{font-size:20px;color:var(--dim)}
+.step.ok{background:transparent}.step.ok .ic{color:var(--sure)}
+.step.now{border:2px solid var(--pick)}.step.now .ic{color:var(--pick)}
+
+/* apertura: dos tapas de carcasa que se separan y la lente que enciende */
+.lid{position:fixed;inset:0 50% 0 0;background:linear-gradient(160deg,#ee4f36,var(--shell) 60%,var(--shell-2));z-index:5;
+  border-right:3px solid #7d170e;animation:izq .42s .46s cubic-bezier(.7,0,.2,1) both}
+.lid.r{inset:0 0 0 50%;border:0;border-left:3px solid #ff8a75;animation-name:der}
+.eye{position:fixed;z-index:6;left:50%;top:50%;width:104px;height:104px;margin:-52px;border-radius:50%;border:7px solid #fff;
+  background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#c9fbff,#36c6e6 70%);
+  animation:ojo .88s cubic-bezier(.5,0,.2,1) both}
+@keyframes izq{to{transform:translateX(-101%)}}
+@keyframes der{to{transform:translateX(101%)}}
+@keyframes ojo{0%{filter:brightness(.25);transform:scale(.86)}
+  28%{filter:brightness(1.5);transform:scale(1.06);box-shadow:0 0 60px var(--scan)}
+  50%{filter:none;transform:scale(1);box-shadow:0 0 30px var(--scan);opacity:1}
+  92%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.56);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lid,.eye{display:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol>
+<symbol id="i-maybe" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 22 20H2zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18"/></symbol>
+</defs></svg>
+<main class="shell">
+  <div class="brand"><div class="lens"></div><div><h1>Champions HUD</h1><p class="state" id="st"></p></div></div>
+  <button class="go" id="go" hidden></button>
+  <button class="off" id="off" hidden>Apagar el HUD</button>
+  <p class="msg" id="msg" role="status" hidden></p>
+  <div class="tips" id="tips"></div>
+</main>
+<section class="screen" id="sc"></section>
+
+<script id="logica">
+/* Sin DOM: es lo que prueba tests/run.js. */
+const DIAS_VIEJO=60;
+/** Mismo esquema de claves que loadDex() en hud.html (hay un test que los compara):
+    la forma base se queda con el número de Pokédex, las otras van a 9xxxxx. */
+function dexPorNumero(dex){
+  const out={},byNum={};
+  for(const k in (dex&&dex.species)||{}){
+    const sp=dex.species[k];
+    const key=byNum[sp.num]?900000+sp.num*10+(Object.keys(byNum).length%10):sp.num;
+    byNum[key]=1; out[key]=sp;
+  }
+  return out;
+}
+const DEX_FIX={910:983};          // igual que en hud.html
+/** null = todavía no hay equipo guardado. Entiende los formatos v1 y v2. */
+function equipos(raw){
+  if(raw&&raw.v===2&&Array.isArray(raw.teams)&&raw.teams.length){
+    const activo=raw.teams.find(t=>t.id===raw.activeId)||raw.teams[0];
+    return {lista:raw.teams,activo};
+  }
+  if(raw&&raw.v===1&&raw.team&&raw.team.length){
+    const t={id:1,name:"Equipo 1",team:raw.team}; return {lista:[t],activo:t};
+  }
+  return null;
+}
+function miembros(equipo,especies){
+  return (equipo.team||[]).filter(m=>m&&m.dex).map(m=>{
+    const n=DEX_FIX[m.dex]||m.dex, sp=especies[n];
+    return {dex:n,nombre:sp?sp.n:"#"+n,tipos:sp?sp.t:[],falta:!sp,
+      sinMovs:!(m.moves||[]).some(x=>x&&x!=="—")};
+  });
+}
+function lista(nombres){
+  return nombres.length<2?nombres.join(""):nombres.slice(0,-1).join(", ")+" y "+nombres[nombres.length-1];
+}
+/** Describen, no aconsejan (decisiones #1, #19 y #21). Como máximo dos. */
+function avisos(mons,meta,ahora){
+  const out=[];
+  if(mons){
+    const falta=mons.filter(m=>m.falta),sin=mons.filter(m=>m.sinMovs&&!m.falta);
+    if(falta.length)out.push(`${lista(falta.map(m=>m.nombre))}: no figura${falta.length>1?"n":""} en los datos instalados.`);
+    if(mons.length<6)out.push(`El equipo tiene ${mons.length} de 6.`);
+    if(sin.length)out.push(`${lista(sin.map(m=>m.nombre))}: sin movimientos cargados, su daño no se puede calcular.`);
+  }
+  const d=datos(meta,ahora);
+  if(d&&d.viejo)out.push(d.texto);
+  return out.slice(0,2);
+}
+function datos(meta,ahora){
+  const m=/^(\d{4})-(\d\d)-(\d\d)/.exec((meta&&meta.updated)||"");
+  if(!m)return null;
+  const meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const dias=Math.floor((ahora-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5);
+  const viejo=dias>DIAS_VIEJO;
+  const hace=Math.floor(dias/30.4);
+  const fecha=`${+m[3]} de ${meses[+m[2]-1]} de ${m[1]}`;
+  const reg=meta.regulation?` de la regulación ${meta.regulation}`:"";
+  return {viejo,texto:viejo?`Datos${reg} de hace ${hace} meses (${fecha}).`:`Datos${reg}, actualizados el ${fecha}.`};
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+</script>
+
+<script>
+const q=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const COLOR={NOR:"#8d8f8d",FIR:"#e0522c",WAT:"#2f7fe6",ELE:"#c79a00",GRA:"#3a9436",ICE:"#2aa7c4",
+  FIG:"#d06c10",POI:"#8c3fc4",GRO:"#9a5c22",FLY:"#5f8fce",PSY:"#e0356a",BUG:"#7f8d10",ROC:"#8f8760",
+  GHO:"#69416f",DRA:"#4a5fd0",DAR:"#4e474e",STE:"#478aa2",FAI:"#cf5bcf"};
+
+/* ── datos de ejemplo, solo sin puente ── */
+function demo(){
+  const e=q.get("e")||"listo";
+  const nombres=[["Drakhollow",["DRA"]],["Mosslit",["GRA","FAI"]],["Ferrogant",["DAR","STE"]],
+    ["Bramhorn",["GRA"]],["Cindercask",["FIR"]],["Oraquill",["NOR","PSY"]]];
+  const dex={species:{}};
+  nombres.forEach(([n,t],i)=>dex.species[n]={n,num:i+1,t});
+  const team=nombres.map((_,i)=>({dex:i+1,moves:i===5?["—"]:["x"]}));
+  let activo=1;
+  return {
+    state:()=>JSON.stringify({overlay:e!=="permisos",notify:e!=="permisos",game:true,intro:!q.has("quieto"),
+      hud:e==="activo"?"on":e==="cortado"?"cut":"off"}),
+    loadTeam:()=>JSON.stringify({v:2,activeId:activo,teams:[{id:1,name:"Lluvia Reg M-B",team},{id:2,name:"Sol",team:team.slice(0,4)}]}),
+    loadDex:()=>JSON.stringify(dex),
+    loadMeta:()=>JSON.stringify({updated:"2026-08-21",regulation:"M-B"}),
+    setActiveTeam:id=>{activo=id;return true},
+    next(){},openGame(){},stop(){},ready(){}
+  };
+}
+const H=window.Home||demo();
+const json=fn=>{try{return JSON.parse(fn())}catch(e){return null}};
+let ESPECIES=null,META=null,abierta=false;
+
+function tarjeta(s){
+  const eq=equipos(json(()=>H.loadTeam()));
+  if(!eq)return {html:`<div class="card"><h2>Tu equipo</h2><p class="note" style="margin-top:6px">Todavía no cargaste un equipo. Se carga en la pestaña TEAM del HUD.</p></div>`,mons:null};
+  const mons=miembros(eq.activo,ESPECIES);
+  const cambiable=s.hud==="off"&&eq.lista.length>1;
+  if(!cambiable)abierta=false;
+  const titulo=cambiable
+    ?`<button class="sel" id="sel" aria-expanded="${abierta}"><span class="name">${esc(eq.activo.name)}</span>${ic("swap")}</button>`
+    :`<span class="name" style="max-width:60%">${esc(eq.activo.name)}</span>`;
+  const cuerpo=abierta
+    ?`<div class="list">${eq.lista.map(t=>`<button data-id="${+t.id}" aria-current="${t.id===eq.activo.id}"><span class="name">${esc(t.name)}</span></button>`).join("")}</div>`
+    :`<div class="six">${mons.map(m=>`<div class="mon${m.falta||m.sinMovs?" w":""}"><b>${esc(m.nombre)}</b>${
+        m.falta?"<small>Sin datos</small>":m.sinMovs?"<small>Sin movimientos</small>"
+        :m.tipos.map(t=>`<i style="background:${COLOR[t]||"#666"}">${esc(t)}</i>`).join("")}</div>`).join("")}</div>`;
+  return {html:`<div class="card"><div class="row"><h2>Tu equipo</h2>${titulo}</div>${cuerpo}</div>`,mons};
+}
+
+const paso=(c,i,t,s)=>`<button class="step ${c}" data-next="1">${ic(i)}<span>${t}<small>${s}</small></span></button>`;
+
+window.refresh=function(){
+  const s=json(()=>H.state()); if(!s)return;
+  const falta=(s.overlay?0:1)+(s.notify?0:1);
+  const hud=falta?"off":s.hud;
+  document.body.dataset.hud=hud;
+  $("st").textContent=falta?(falta>1?"Faltan dos permisos":"Falta un permiso")
+    :{off:"Listo para jugar",on:"Activo sobre el juego",cut:"Android cortó la lectura de pantalla"}[hud];
+  $("go").hidden=false;
+  $("go").textContent=falta?(falta>1?"Dar el primer permiso":"Dar el permiso que falta")
+    :{off:s.game?"Activar y abrir el juego":"Activar el HUD",on:s.game?"Volver al juego":"Volver atrás",cut:"Volver a autorizar"}[hud];
+  $("off").hidden=hud==="off";
+  $("tips").innerHTML=falta
+    ?"<p>Lee el equipo rival, calcula daño y recuerda lo revelado. La jugada la elegís vos.</p>"
+    :"<p><b>Tocar</b> la burbuja abre el panel</p><p><b>Arrastrarla</b> hasta la X lo apaga</p>";
+  if(falta){
+    $("sc").innerHTML="<h2>Antes de la primera partida</h2>"
+      +paso(s.overlay?"ok":"now",s.overlay?"check":"maybe","Dibujar sobre el juego","Para que el HUD aparezca encima del combate.")
+      +paso(s.notify?"ok":s.overlay?"now":"",s.notify?"check":"maybe","Mostrar una notificación","Android la pide mientras se lee la pantalla.")
+      +paso("","scan","Leer la pantalla","Se pide cada vez que activás. Las capturas no salen del teléfono.");
+    return;
+  }
+  const t=tarjeta(s);
+  const av=avisos(t.mons,META,Date.now());
+  const d=datos(META,Date.now());
+  $("sc").innerHTML=t.html
+    +(hud!=="off"?`<p class="note">${ic("swap")}<span>Con el HUD activo, el equipo se cambia desde la pestaña TEAM.</span></p>`:"")
+    +av.map(a=>`<p class="note w">${ic("warn")}<span>${esc(a)}</span></p>`).join("")
+    +(d&&!d.viejo?`<p class="note">${ic("check")}<span>${esc(d.texto)}</span></p>`:"");
+};
+window.notice=t=>{$("msg").textContent=t;$("msg").hidden=!t};
+window.insets=(l,t,r,b)=>{const s=document.documentElement.style;
+  s.setProperty("--sl",l+"px");s.setProperty("--st",t+"px");s.setProperty("--sr",r+"px");s.setProperty("--sb",b+"px")};
+
+$("go").onclick=()=>{
+  window.notice("");
+  const s=json(()=>H.state());
+  if(s&&s.overlay&&s.notify&&s.hud==="on")H.openGame(); else H.next();
+};
+$("off").onclick=()=>H.stop();
+$("sc").onclick=e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.next)H.next();
+  else if(b.id==="sel"){abierta=!abierta;window.refresh()}
+  else if(b.dataset.id){
+    if(!H.setActiveTeam(+b.dataset.id))window.notice("No se pudo cambiar el equipo.");
+    abierta=false;window.refresh();
+  }
+};
+
+function apertura(){
+  const l=document.querySelector(".lens").getBoundingClientRect(),e=document.createElement("div");
+  e.innerHTML='<div class="lid"></div><div class="lid r"></div><div class="eye"></div>';
+  e.style.setProperty("--dx",l.x+l.width/2-innerWidth/2+"px");
+  e.style.setProperty("--dy",l.y+l.height/2-innerHeight/2+"px");
+  document.body.append(e);
+  const fin=()=>e.remove(); setTimeout(fin,900); e.onpointerdown=fin;
+}
+
+ESPECIES=dexPorNumero(json(()=>H.loadDex()));
+META=json(()=>H.loadMeta());
+window.refresh();
+const inicio=json(()=>H.state());
+if(inicio&&inicio.intro)apertura();
+H.ready();
+</script></body></html>

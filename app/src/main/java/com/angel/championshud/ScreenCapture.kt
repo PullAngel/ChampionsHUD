@@ -34,7 +34,11 @@ import android.view.WindowManager
  * justo antes de capturar, y ESO cambia la pantalla, lo que fuerza un fotograma
  * fresco. El ocultamiento no era solo cosmetico: es lo que dispara la captura.
  */
-class ScreenCapture(private val ctx: Context, private val projection: MediaProjection) {
+class ScreenCapture(
+    private val ctx: Context,
+    private val projection: MediaProjection,
+    private val onDead: () -> Unit
+) {
 
     private val thread = HandlerThread("capture").apply { start() }
     private val handler = Handler(thread.looper)
@@ -45,10 +49,12 @@ class ScreenCapture(private val ctx: Context, private val projection: MediaProje
     private var h = 0
     private var dead = false
 
+    private val callback = object : MediaProjection.Callback() {
+        override fun onStop() { dead = true; onDead() }
+    }
+
     init {
-        projection.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { dead = true }
-        }, handler)
+        projection.registerCallback(callback, handler)
     }
 
     private fun metrics(): Triple<Int, Int, Int> {
@@ -70,7 +76,7 @@ class ScreenCapture(private val ctx: Context, private val projection: MediaProje
      * es la via soportada.
      */
     private fun ensure(): String? {
-        if (dead) return "El permiso de captura se cerró. Cerrá el HUD (mantené la burbuja) y abrilo de nuevo."
+        if (dead) return "El permiso de captura se cerró. Abrí Champions HUD y tocá «Volver a autorizar»."
 
         val (nw, nh, dpi) = metrics()
         if (nw < 100 || nh < 100) return "Medidas de pantalla inválidas ($nw×$nh)."
@@ -98,7 +104,7 @@ class ScreenCapture(private val ctx: Context, private val projection: MediaProje
             null
         } catch (e: SecurityException) {
             dead = true
-            "Android revocó el permiso de captura. Cerrá el HUD y volvé a abrirlo."
+            "Android revocó el permiso de captura. Abrí Champions HUD y tocá «Volver a autorizar»."
         } catch (e: Exception) {
             "No se pudo iniciar la captura: ${e.javaClass.simpleName}"
         }
@@ -156,6 +162,8 @@ class ScreenCapture(private val ctx: Context, private val projection: MediaProje
         runCatching { reader?.setOnImageAvailableListener(null, null) }
         runCatching { display?.release() }; display = null
         runCatching { reader?.close() }; reader = null
+        // Primero se desanota: un stop() pedido por nosotros no es un corte.
+        runCatching { projection.unregisterCallback(callback) }
         runCatching { projection.stop() }
         thread.quitSafely()
     }

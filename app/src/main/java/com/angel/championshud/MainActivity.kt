@@ -1,62 +1,58 @@
 package com.angel.championshud
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
+import android.view.View
+import android.view.ViewTreeObserver
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
 
 /**
- * Unica pantalla de la app. Pide los dos permisos que el HUD necesita y se sale
- * del camino: a partir de ahi todo pasa sobre el juego.
- *
- * El rediseno completo de esta pantalla (onboarding real, modo demo, ayuda de
- * primera vez) esta diferido a proposito y anotado en docs/future.md — esto es
- * solo la pasada de presentacion que pidio Angel: misma logica exacta, mejor
- * jerarquia visual y textos que expliquen POR QUE se pide cada permiso, en vez
- * de "Paso 2 de 3".
+ * Unica pantalla de la app. La interfaz es assets/home.html (decisión #28);
+ * aca quedan los permisos, el servicio y el puente `Home`.
  */
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var status: TextView
-    private lateinit var launch: Button
-    private lateinit var hint: TextView
+    companion object {
+        private const val GAME = "jp.pokemon.pokemonchampions"
+        private const val READY_TIMEOUT_MS = 1500L
+        /** La apertura se muestra una vez por proceso, no al volver de Ajustes o del juego. */
+        private var introShown = false
+    }
 
-    private val bg = Color.parseColor("#090E22")
-    private val card = Color.parseColor("#1F1E52")
-    private val accent = Color.parseColor("#C7F03F")
-    private val cream = Color.parseColor("#F6F7FF")
-    private val muted = Color.parseColor("#C3C4E6")
-    private val faint = Color.parseColor("#8F90BB")
+    private lateinit var web: WebView
+    private var pageReady = false
+    @Volatile private var intro = false
+    private var insetsJs = ""
 
     private val projection = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             startOverlay(result.resultCode, result.data!!)
-            moveTaskToBack(true)
+            if (!openGame()) moveTaskToBack(true)
         } else {
-            status.text = "Sin permiso para leer la pantalla, el HUD no puede reconocer al rival. " +
-                "Podés intentarlo de nuevo cuando quieras."
+            js("window.notice(${JSONObject.quote(
+                "Sin permiso para leer la pantalla, el HUD no puede reconocer al rival. " +
+                    "Podés intentarlo de nuevo cuando quieras.")})")
         }
     }
 
@@ -64,125 +60,76 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { refresh() }
 
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        // El juego se juega en horizontal, y la captura toma sus medidas de la
-        // pantalla actual: si esta activity fuera vertical, el display virtual
-        // nacia con las medidas al reves.
-        val d = resources.displayMetrics.density
-        val pad = (22 * d).toInt()
-        val gap = (10 * d).toInt()
+        intro = savedInstanceState == null && !introShown &&
+            Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+        introShown = true
 
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            // Centra sus hijos verticalmente cuando sobra alto; junto con
-            // isFillViewport del ScrollView hace el centrado sin necesitar
-            // LayoutParams propios (un ScrollView es un FrameLayout: pasarle
-            // LinearLayout.LayoutParams es un ClassCastException esperando).
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(pad, pad, pad, pad)
-        }
-
-        // ── marca ──
-        col.addView(TextView(this).apply {
-            text = "CHAMPIONS HUD"
-            setTextColor(accent)
-            textSize = 11f
-            letterSpacing = 0.28f
-            typeface = Typeface.DEFAULT_BOLD
-        })
-
-        col.addView(TextView(this).apply {
-            text = "Tu copiloto de combate"
-            setTextColor(cream)
-            textSize = 27f
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, (6 * d).toInt(), 0, 0)
-        })
-
-        col.addView(TextView(this).apply {
-            text = "Lee el equipo rival desde la pantalla, calcula el daño real y recuerda " +
-                "todo lo que se fue revelando. La jugada la elegís vos."
-            setTextColor(muted)
-            textSize = 14f
-            setLineSpacing(0f, 1.4f)
-            setPadding(0, (10 * d).toInt(), 0, 0)
-        })
-
-        // ── tarjeta de estado: que falta y por que ──
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(gap + (4 * d).toInt(), gap + (2 * d).toInt(), gap + (4 * d).toInt(), gap + (2 * d).toInt())
-            background = GradientDrawable().apply {
-                setColor(card)
-                cornerRadius = 16 * d
+        web = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#090E22"))
+            overScrollMode = View.OVER_SCROLL_NEVER
+            settings.javaScriptEnabled = true
+            addJavascriptInterface(Bridge(), "Home")
+            // Solo el archivo local: con un puente expuesto, no se navega a ningún otro lado.
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: WebView?, r: WebResourceRequest?) = true
+                override fun onPageFinished(v: WebView?, url: String?) { js(insetsJs) }
             }
+            loadUrl("file:///android_asset/home.html")
         }
-        panel.addView(TextView(this).apply {
-            text = "PARA EMPEZAR"
-            setTextColor(faint)
-            textSize = 9f
-            letterSpacing = 0.18f
-            typeface = Typeface.DEFAULT_BOLD
-        })
-        status = TextView(this).apply {
-            setTextColor(cream)
-            textSize = 14f
-            setLineSpacing(0f, 1.42f)
-            setPadding(0, (7 * d).toInt(), 0, 0)
-        }
-        panel.addView(status)
-        col.addView(panel, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            topMargin = (18 * d).toInt()
-        })
+        setContentView(web)
 
-        // ── accion ──
-        launch = Button(this).apply {
-            setTextColor(bg)
-            textSize = 15f
-            typeface = Typeface.DEFAULT_BOLD
-            letterSpacing = 0.04f
-            isAllCaps = false
-            stateListAnimator = null
-            background = GradientDrawable().apply {
-                setColor(accent)
-                cornerRadius = 999 * d
-            }
-            setPadding(0, (13 * d).toInt(), 0, (13 * d).toInt())
-            setOnClickListener { next() }
-        }
-        col.addView(launch, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            topMargin = (14 * d).toInt()
-        })
-
-        hint = TextView(this).apply {
-            setTextColor(faint)
-            textSize = 12f
-            setLineSpacing(0f, 1.35f)
-            setPadding(0, (14 * d).toInt(), 0, 0)
-        }
-        col.addView(hint)
-
-        // En horizontal sobra ancho pero falta alto: sin scroll, el boton queda
-        // fuera de pantalla en telefonos chicos.
-        val root = ScrollView(this).apply {
-            setBackgroundColor(bg)
-            isFillViewport = true
-            addView(col)
-        }
-        // Android 15+ dibuja de borde a borde: sin esto el título queda debajo
-        // de la barra de estado.
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val bars = insets.getInsets(
+        // Borde a borde: la página recibe los márgenes y pinta detrás de las barras.
+        ViewCompat.setOnApplyWindowInsetsListener(web) { _, insets ->
+            val b = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val d = resources.displayMetrics.density
+            insetsJs = "window.insets && window.insets(${b.left / d},${b.top / d},${b.right / d},${b.bottom / d})"
+            js(insetsJs)
             insets
         }
-        setContentView(root)
+
+        holdFirstDraw()
     }
 
-    override fun onResume() { super.onResume(); refresh() }
+    /** Evita el destello entre la pantalla de carga y la página. Nunca más de 1,5 s. */
+    private fun holdFirstDraw() {
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!pageReady) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
+        content.postDelayed({ pageReady = true; content.invalidate() }, READY_TIMEOUT_MS)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        OverlayService.onStatus = { refresh() }
+        refresh()
+    }
+
+    override fun onPause() {
+        OverlayService.onStatus = null
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    private fun js(code: String) {
+        if (code.isNotEmpty()) web.evaluateJavascript(code, null)
+    }
+
+    private fun refresh() = js("window.refresh && window.refresh()")
 
     private fun canOverlay() = Settings.canDrawOverlays(this)
 
@@ -190,36 +137,11 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
         android.content.pm.PackageManager.PERMISSION_GRANTED
 
-    /**
-     * Cada permiso se explica por lo que habilita, no por su numero de paso:
-     * "Paso 2 de 3 — permitir notificaciones" no le dice a nadie por que hace
-     * falta. El marcador (listo / pendiente) da el progreso sin numerar.
-     */
-    private fun refresh() {
-        val overlay = canOverlay()
-        val notify = canNotify()
+    private fun gameIntent() = packageManager.getLaunchIntentForPackage(GAME)
 
-        fun line(done: Boolean, title: String, why: String) =
-            (if (done) "[OK]  " else "[  ]  ") + title + "\n       " + why
-
-        status.text = listOf(
-            line(overlay, "Dibujar sobre el juego",
-                "Es como el HUD aparece encima del combate."),
-            line(notify, "Mostrar una notificación",
-                "Android la exige para no cortar la lectura de pantalla."),
-            line(false, "Leer la pantalla",
-                "Solo para reconocer los equipos. No sale nada del teléfono.")
-        ).joinToString("\n\n")
-
-        launch.text = when {
-            !overlay -> "Permitir dibujar sobre el juego"
-            !notify -> "Permitir la notificación"
-            else -> "Activar el HUD"
-        }
-        hint.text = if (overlay && notify)
-            "Al activarlo, el HUD queda flotando sobre el juego.\nPara cerrarlo, mantené presionada la burbuja."
-        else
-            "Te va a llevar a los ajustes de Android y volvés solo."
+    private fun openGame(): Boolean {
+        val i = gameIntent() ?: return false
+        return runCatching { startActivity(i) }.isSuccess
     }
 
     private fun next() {
@@ -241,5 +163,51 @@ class MainActivity : AppCompatActivity() {
             putExtra(OverlayService.EXTRA_RESULT_DATA, data)
         }
         ContextCompat.startForegroundService(this, i)
+    }
+
+    /** Los métodos corren fuera del hilo de UI: lo que toca la interfaz va en runOnUiThread. */
+    inner class Bridge {
+        @JavascriptInterface fun state(): String = JSONObject()
+            .put("overlay", canOverlay())
+            .put("notify", canNotify())
+            .put("hud", OverlayService.status)
+            .put("game", gameIntent() != null)
+            .put("intro", intro)
+            .toString()
+
+        @JavascriptInterface fun loadTeam(): String = TeamStore(this@MainActivity).load()
+        @JavascriptInterface fun loadDex(): String = DataRepository.dex(this@MainActivity).load()
+        @JavascriptInterface fun loadMeta(): String = DataRepository.meta(this@MainActivity).load()
+
+        /** Solo con el HUD apagado: si está vivo, su WebView pisaría el cambio al guardar. */
+        @JavascriptInterface fun setActiveTeam(id: Int): Boolean {
+            if (OverlayService.status != "off") return false
+            val store = TeamStore(this@MainActivity)
+            return runCatching {
+                val o = JSONObject(store.load())
+                val teams = o.getJSONArray("teams")
+                if ((0 until teams.length()).none { teams.getJSONObject(it).optInt("id") == id }) false
+                else { store.save(o.put("activeId", id).toString()); true }
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface fun next() { runOnUiThread { this@MainActivity.next() } }
+
+        @JavascriptInterface fun openGame() {
+            runOnUiThread { if (!this@MainActivity.openGame()) moveTaskToBack(true) }
+        }
+
+        @JavascriptInterface fun stop() {
+            runOnUiThread { stopService(Intent(this@MainActivity, OverlayService::class.java)) }
+        }
+
+        @JavascriptInterface fun ready() {
+            runOnUiThread {
+                intro = false
+                pageReady = true
+                js(insetsJs)
+                findViewById<View>(android.R.id.content).invalidate()
+            }
+        }
     }
 }

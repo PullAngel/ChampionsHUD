@@ -50,6 +50,16 @@ class OverlayService : Service() {
         const val EXTRA_RESULT_DATA = "data"
         private const val CHANNEL = "hud"
         private const val IDLE_MS = 16_000L
+
+        /** "off" | "on" | "cut" (burbuja viva pero sin lectura de pantalla). La lee MainActivity. */
+        @Volatile var status = "off"
+            private set
+        /** La pantalla de inicio se anota acá mientras está visible. Se llama en el hilo de UI. */
+        var onStatus: (() -> Unit)? = null
+    }
+
+    private fun setStatus(s: String) {
+        ui.post { status = s; onStatus?.invoke() }
     }
 
     private lateinit var wm: WindowManager
@@ -106,10 +116,19 @@ class OverlayService : Service() {
         val code = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         @Suppress("DEPRECATION")
         val data = intent?.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
-        if (code != 0 && data != null && capture == null) {
+        // Un permiso nuevo reemplaza la captura anterior (Android puede haberla
+        // cortado). El WebView no se toca: el combate abierto se conserva.
+        if (code != 0 && data != null) {
             val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             runCatching { mgr.getMediaProjection(code, data) }
-                .onSuccess { capture = ScreenCapture(this, it) }
+                .onSuccess { projection ->
+                    capture?.release()
+                    capture = ScreenCapture(this, projection) { setStatus("cut") }
+                    setStatus("on")
+                }
+                .onFailure { setStatus("cut") }
+        } else if (capture == null) {
+            setStatus("cut")   // Android revivió el servicio sin el permiso
         }
         return START_STICKY
     }
@@ -612,6 +631,8 @@ class OverlayService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         ui.removeCallbacksAndMessages(null)
+        status = "off"
+        onStatus?.invoke()
         collapseNow()
         web?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
         web = null

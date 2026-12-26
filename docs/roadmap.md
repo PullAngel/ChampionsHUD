@@ -467,6 +467,10 @@ Angel planteó una intención a futuro — un fork de diseño del producto, mism
 
 **Sigue pendiente, sin cambios respecto a lo que ya decía este párrafo:** verificar en dispositivo real que el refactor no rompió nada del lado de Kotlin — mismo límite de siempre, sin acceso a un dispositivo en esta sesión.
 
+### Pantalla de inicio nueva — 2026-12-26
+
+Pedido de Angel. `home.html` + puente `Home` (decisión #28), estado del servicio (`off`/`on`/`cut`), elección de equipo, apertura y abrir el juego desde el botón. Plan y maqueta en `docs/pantalla-inicio/`.
+
 ## Fase 4 — Memoria y análisis post-combate
 
 - Resumen post-partida construido sobre el event log: qué acertó y qué falló el modelo, qué información se reveló de más.

@@ -251,3 +251,11 @@ Se le presentaron a Angel tres rutas (voz / confianza visual / onboarding) y eli
 **Decisión:** tema "Rotom" (carcasa roja y pantalla de vidrio oscuro) con barras de HP y cursor de menú al estilo de los juegos clásicos; violeta = tuyo, carmesí = rival, lima = seleccionado, como en Champions. Iconos propios en un sprite SVG dentro de `hud.html`. Tipografía Atkinson Hyperlegible Next (OFL, en `assets/fonts/`), incluida para seguir siendo offline. Textos con la jerga de Pokémon Showdown (Speed tiers, Scouting, Battle log, Atk/SpA/Spe) sobre una base en español. Solo cambia Presentación: slugs y valores internos (estados, nombres de movimientos) quedan igual.
 **Consecuencias:** refina #24 (el jugador sigue siendo quien lee; su vocabulario es el competitivo) y reemplaza el pendiente de iconos de `future.md`. #1/#19/#21 no cambian.
 **Estado:** Aceptada, 2026-12-12. Panel, burbuja y pantalla de inicio vistos en un SM-A556E el 2026-12-26; falta usarlo en una partida real.
+
+---
+
+### 28. La pantalla de inicio es HTML en un WebView
+**Contexto:** la pantalla en Kotlin no compartía identidad con el HUD, dejaba el botón fuera de la vista en horizontal, explicaba mal cómo se cierra la burbuja, no sabía si el HUD estaba activo y no podía recuperar una captura cortada por Android.
+**Decisión:** `assets/home.html` con el puente `Home` en `MainActivity`; permisos y servicio siguen en Kotlin. Muestra solo lo que sirve antes de jugar: estado del HUD, equipo activo (elegible con el HUD apagado), huecos del equipo y antigüedad de los datos. Activar abre el juego. Apertura de 0,9 s, una vez por proceso y salteable. Volver a autorizar reemplaza la `ScreenCapture` sin reiniciar el servicio, así el combate abierto se conserva.
+**Consecuencias:** se prueba en un navegador (`?e=permisos|listo|activo|cortado`) y su lógica en `tests/run.js`. Los avisos describen, no aconsejan (#1, #19, #21). El onboarding con modo demo sigue en `future.md`.
+**Estado:** Aceptada, 2026-12-26.

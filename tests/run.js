@@ -3288,5 +3288,65 @@ check("hud.html no tiene errores de sintaxis en NINGUNA parte del script (no sol
   }
 });
 
+console.log("\npantalla de inicio (home.html):");
+function loadHome() {
+  const html = fs.readFileSync(path.join(ROOT, "app/src/main/assets/home.html"), "utf-8");
+  const src = html.split('<script id="logica">')[1].split("</script>")[0];
+  const box = {};
+  vm.createContext(box);
+  vm.runInContext(src + "\nthis.dexPorNumero=dexPorNumero;this.equipos=equipos;this.miembros=miembros;this.avisos=avisos;this.datos=datos;this.esc=esc;", box);
+  return { home: box, full: html };
+}
+const HOY = Date.UTC(2026, 11, 26);
+
+check("home.html numera las especies igual que loadDex() en hud.html", () => {
+  const raw = fs.readFileSync(path.join(ROOT, "app/src/main/assets/dex.json"), "utf-8");
+  const html = fs.readFileSync(HUD_PATH, "utf-8");
+  const src = html.slice(html.indexOf("<script>") + 8, html.indexOf("function vPre(){"));
+  const box = { Android: { loadDex: () => raw }, localStorage: { getItem: () => null, setItem() {} }, setTimeout, clearTimeout, console };
+  box.window = box;
+  vm.createContext(box);
+  vm.runInContext(src + "\nloadDex(); this.SLUG=SLUG;", box);
+  const dex = JSON.parse(raw);
+  const mine = loadHome().home.dexPorNumero(dex);
+  const keys = Object.keys(box.SLUG);
+  assertEqual(Object.keys(mine).length, keys.length, "cantidad de especies");
+  keys.forEach(k => assertEqual(mine[k] && mine[k].n, dex.species[box.SLUG[k]].n, "especie " + k));
+});
+
+check("sin team.json no muestra el equipo por defecto; entiende v1 y v2", () => {
+  const { home } = loadHome();
+  assertEqual(home.equipos({}), null);
+  assertEqual(home.equipos(null), null);
+  assertEqual(home.equipos({ v: 1, team: [{ dex: 6 }] }).activo.name, "Equipo 1");
+  const v2 = home.equipos({ v: 2, activeId: 2, teams: [{ id: 1, name: "a" }, { id: 2, name: "b" }] });
+  assertEqual(v2.activo.name, "b");
+});
+
+check("avisos: especie ausente, menos de 6, sin movimientos y datos viejos, máximo dos", () => {
+  const { home } = loadHome();
+  const esp = { 6: { n: "Charizard", t: ["FIR"] } };
+  const mons = home.miembros({ team: [{ dex: 6, moves: ["—", "—"] }, { dex: 612, moves: ["x"] }] }, esp);
+  const meta = { updated: "2026-08-21", regulation: "M-B" };
+  const av = home.avisos(mons, meta, HOY);
+  assertEqual(av.length, 2);
+  assert(av[0].includes("#612"), av[0]);
+  assert(av[1].includes("2 de 6"), av[1]);
+  const lleno = Array(6).fill({ falta: false, sinMovs: false, nombre: "x" });
+  assertEqual(home.avisos(lleno, { updated: "2026-12-01" }, HOY).length, 0);
+  assert(home.avisos(lleno, meta, HOY)[0].includes("hace 4 meses"));
+});
+
+check("los nombres de equipo se escapan antes de insertarlos", () => {
+  const { home, full } = loadHome();
+  assertEqual(home.esc('<img src=x onerror="a">'), "&lt;img src=x onerror=&quot;a&quot;&gt;");
+  assert(!/\$\{(t|eq\.activo)\.name\}/.test(full), "hay un nombre de equipo insertado sin esc()");
+});
+
+check("home.html no tiene errores de sintaxis", () => {
+  const { full } = loadHome();
+  [...full.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].forEach(m => new vm.Script(m[1]));
+});
+
 console.log(`\n${failed === 0 ? "OK" : "FALLÓ"}: ${failed} test(s) fallando.`);
 process.exit(failed === 0 ? 0 : 1);

@@ -72,6 +72,8 @@ La arquitectura ya lo soporta por diseño (decisión #7: slugs canónicos en ing
 
 ## Rediseño de la pantalla de inicio (y su sesión de diseño previa)
 
+**Parcialmente hecho el 2026-12-26** (`decisions.md` #28): pantalla nueva, permisos explicados en el momento y apertura. Siguen diferidos el modo demo y la densidad "Guiado/Completo".
+
 **Diferido a propósito por Angel (2026-08-05).** La ruta C de la propuesta de rediseño de comunicación (onboarding real, modo demo para probar sin el juego, HUD con densidad progresiva "Guiado/Completo") **no se implementó** — Angel pidió dejarla para más adelante y por ahora solo mejorar un poco el aspecto de la pantalla actual.
 
 Cuando se retome, **empieza con una sesión de diseño y toma de decisiones, no con código.** Lo que hay que resolver ahí, ya identificado:

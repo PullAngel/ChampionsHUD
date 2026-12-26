@@ -1,6 +1,8 @@
 <resources>
     <style name="Theme.ChampionsHUD" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:statusBarColor">#090E22</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- Rojo de carcasa: empalma con la apertura de home.html. -->
+        <item name="android:windowBackground">@color/shell</item>
         <item name="android:navigationBarColor">#090E22</item>
     </style>
 </resources>

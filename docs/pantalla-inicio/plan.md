@@ -2,7 +2,7 @@
 
 Escrito el 2026-12-26 para ejecutarlo en otra sesión (Sonnet 5.6). La referencia visual es [`maqueta.html`](maqueta.html): abrir con `?e=permisos`, `listo`, `activo` o `cortado`; `&quieto` saltea la apertura.
 
-**Estado:** pendiente de aprobación de Angel. No hay nada implementado.
+**Estado:** implementado el 2026-12-26. Un cambio respecto del plan: para volver a autorizar se reemplaza la captura en vez de reiniciar el servicio.
 
 ## Qué está mal hoy
 

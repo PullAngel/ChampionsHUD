@@ -155,7 +155,7 @@ ChampionsHUD/
 │   │   ├── meta.json         # Uso real de torneos (generado, no versionado a mano)
 │   │   └── sprite_index.json # Huellas de sprites (generado, no versionado a mano)
 │   └── java/com/angel/championshud/
-│       ├── MainActivity.kt      # Onboarding y permisos secuenciales
+│       ├── MainActivity.kt      # Permisos, servicio y puente de assets/home.html (pantalla de inicio)
 │       ├── OverlayService.kt    # Ventana flotante, puente JS↔Kotlin, arrastre, vibración
 │       ├── ScreenCapture.kt     # MediaProjection + VirtualDisplay persistente
 │       ├── SpriteMatcher.kt     # Reconocimiento de Pokémon en dos pasadas
