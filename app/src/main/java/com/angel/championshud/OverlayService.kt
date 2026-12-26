@@ -352,6 +352,9 @@ class OverlayService : Service() {
             x = (if (onLeft) bubbleLp.x + bubble.width + gap else bubbleLp.x - panelW - gap)
                 .coerceIn(gap, (sw - panelW - gap).coerceAtLeast(gap))
             y = (sh - panelH) / 2
+            // sh es la pantalla completa: sin esto "y" se cuenta desde debajo de
+            // la barra de estado (cuando está visible) y el panel se sale por abajo.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
         }
 
         runCatching { wm.addView(container, lp) }.onFailure {
