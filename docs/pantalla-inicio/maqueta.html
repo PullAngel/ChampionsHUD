@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Champions HUD: maqueta de la pantalla de inicio</title>
+<!-- Abrir con ?e=permisos | listo | activo | cortado. Agregar &quieto para saltear la apertura.
+     Datos de ejemplo inventados. Base para app/src/main/assets/home.html. -->
+<style>
+@font-face{font-family:"Atkinson";src:url("../../app/src/main/assets/fonts/atkinson.woff2") format("woff2");font-weight:200 800}
+:root{--ink:#090e22;--shell:#d93a24;--shell-2:#a82417;--scan:#7ff3ff;--ally:#1f1e52;--ally-2:#181742;
+  --foe:#6e1438;--foe-row:#ff86ad;--pick:#c7f03f;--cream:#f6f7ff;--dim:#c3c4e6;--warn:#ffc04a;--sure:#63ecc6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--ink);color:var(--cream);font:600 14px/1.35 "Atkinson",system-ui,sans-serif;display:flex}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--scan);outline-offset:2px}
+.ic{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square}
+
+/* carcasa: marca, acción principal y gestos */
+.shell{flex:0 0 40%;display:flex;flex-direction:column;gap:14px;
+  padding:20px 22px 18px max(24px,env(safe-area-inset-left));
+  background:linear-gradient(160deg,#ee4f36,var(--shell) 45%,var(--shell-2));border-right:4px solid #7d170e}
+.brand{display:flex;align-items:center;gap:14px}
+.lens{width:58px;height:58px;flex:none;border-radius:50%;border:4px solid #fff;
+  background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#8fd3e0,#2b7f96 70%)}
+[data-hud=on] .lens{background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#c9fbff,#36c6e6 70%);
+  box-shadow:0 0 0 5px rgba(127,243,255,.3),0 0 26px var(--scan)}
+[data-hud=cut] .lens{background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#ffe2a6,#d98a10 70%)}
+h1{font-size:25px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.state{font-size:14px;color:#ffe9e4;margin-top:3px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 16px;border-radius:14px;
+  background:var(--pick);color:#10131f;font-size:17px;font-weight:800;box-shadow:0 4px 0 #7f9d1c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7f9d1c}
+.off{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.55);text-align:center;font-weight:700}
+.tips{margin-top:auto;display:grid;gap:5px;font-size:13px;color:#fff}
+.tips b{font-weight:800}
+
+/* pantalla: lo que conviene revisar antes de jugar */
+.screen{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;
+  padding:20px max(20px,env(safe-area-inset-right)) 18px 20px}
+h2{font-size:15px;font-weight:800;color:var(--scan)}
+.card{border-radius:14px;padding:12px 14px;background:var(--ally);border:1px solid #3b3a86}
+.row{display:flex;align-items:center;gap:10px}
+.row>:first-child{flex:1;min-width:0}
+.sel{min-height:44px;padding:0 12px;border-radius:10px;background:var(--ally-2);display:flex;align-items:center;gap:8px;border:1px solid #4a49a0}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.mon{min-width:0;border-radius:9px;background:var(--ally-2);padding:7px 10px}
+.mon i{font:800 11px/1 "Atkinson";padding:3px 5px;border-radius:4px;margin-right:4px;color:#fff;text-shadow:0 1px 1px #0008}
+.mon b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon small{font-size:12px;color:var(--dim)}
+.mon.w small{color:var(--warn)}
+.note{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--dim)}
+.note.w{color:var(--warn)}
+.step{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:9px 14px;border-radius:12px;background:var(--ally);border:1px solid #3b3a86}
+.step span{flex:1}.step small{display:block;font-size:13px;color:var(--dim);font-weight:500}
+.step .ic{font-size:20px;color:var(--dim)}
+.step.ok{background:transparent}.step.ok .ic{color:var(--sure)}
+.step.now{border:2px solid var(--pick)}.step.now .ic{color:var(--pick)}
+
+/* apertura: dos tapas de carcasa que se separan y la lente que enciende */
+.lid{position:fixed;inset:0 50% 0 0;background:linear-gradient(160deg,#ee4f36,var(--shell) 60%,var(--shell-2));z-index:5;
+  border-right:3px solid #7d170e;animation:izq .42s .46s cubic-bezier(.7,0,.2,1) both}
+.lid.r{inset:0 0 0 50%;border:0;border-left:3px solid #ff8a75;animation-name:der}
+.eye{position:fixed;z-index:6;left:50%;top:50%;width:104px;height:104px;margin:-52px;border-radius:50%;border:7px solid #fff;
+  background:radial-gradient(circle at 34% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 36%,#c9fbff,#36c6e6 70%);
+  animation:ojo .88s cubic-bezier(.5,0,.2,1) both}
+@keyframes izq{to{transform:translateX(-101%)}}
+@keyframes der{to{transform:translateX(101%)}}
+@keyframes ojo{0%{filter:brightness(.25);transform:scale(.86)}
+  28%{filter:brightness(1.5);transform:scale(1.06);box-shadow:0 0 60px var(--scan)}
+  50%{filter:none;transform:scale(1);box-shadow:0 0 30px var(--scan);opacity:1}
+  92%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.56);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lid,.eye{display:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol>
+<symbol id="i-maybe" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 22 20H2zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18"/></symbol>
+</defs></svg>
+<main class="shell"><div class="brand"><div class="lens"></div><div><h1>Champions HUD</h1><p class="state" id="st"></p></div></div>
+<button class="go" id="go"></button><button class="off" id="off" hidden>Apagar el HUD</button><div class="tips" id="tips"></div></main>
+<section class="screen" id="sc"></section>
+<script>
+const q=new URLSearchParams(location.search),E=q.get("e")||"listo",ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const mons=[["Drakhollow","DRA"],["Mosslit","GRA FAI"],["Ferrogant","DAR STE"],["Bramhorn","GRA"],["Cindercask","FIR"],["Oraquill","NOR PSY","Sin movimientos"]],
+ C={DRA:"#4a5fd0",GRA:"#3a9436",FAI:"#cf5bcf",DAR:"#4e474e",STE:"#478aa2",FIR:"#e0522c",NOR:"#8d8f8d",PSY:"#e0356a"};
+const T={permisos:["Faltan dos permisos","Dar el primer permiso"],listo:["Listo para jugar","Activar y abrir el juego"],
+  activo:["Activo sobre el juego","Volver al juego"],cortado:["Android cortó la lectura de pantalla","Volver a autorizar"]}[E];
+if(q.has("alto"))document.body.style.height=q.get("alto")+"px";
+document.body.dataset.hud={activo:"on",cortado:"cut"}[E]||"off";
+st.textContent=T[0];go.textContent=T[1];off.hidden=!["activo","cortado"].includes(E);
+tips.innerHTML=E==="permisos"?"<p>Lee el equipo rival, calcula daño y recuerda lo revelado. La jugada la elegís vos.</p>"
+  :"<p><b>Tocar</b> la burbuja abre el panel</p><p><b>Arrastrarla</b> a la ✕ lo apaga</p>".replace("✕","X");
+const step=(c,i,t,s)=>`<button class="step ${c}">${ic(i)}<span>${t}<small>${s}</small></span></button>`;
+sc.innerHTML=E==="permisos"
+ ?"<h2>Antes de la primera partida</h2>"+step("now","maybe","Dibujar sobre el juego","Para que el HUD aparezca encima del combate.")
+  +step("","maybe","Mostrar una notificación","Android la pide mientras se lee la pantalla.")
+  +step("","scan","Leer la pantalla","Se pide cada vez que activás. Las capturas no salen del teléfono.")
+ :`<div class="card"><div class="row"><h2>Tu equipo</h2>${E==="listo"?`<button class="sel">Lluvia Reg M-B ${ic("swap")}</button>`:`<span>Lluvia Reg M-B</span>`}</div>
+  <div class="six">${mons.map(([n,c,w])=>`<div class="mon ${w?"w":""}"><b>${n}</b>${w?`<small>${w}</small>`:c.split(" ").map(t=>`<i style="background:${C[t]}">${t}</i>`).join("")}</div>`).join("")}</div></div>
+  ${E==="listo"?`<p class="note w">${ic("warn")}<span>A Oraquill le faltan movimientos: su daño no se va a poder calcular.</span></p>`
+   :`<p class="note">${ic("swap")}<span>Con el HUD activo, el equipo se cambia desde la pestaña TEAM.</span></p>`}
+  <p class="note w">${ic("warn")}<span>Datos de la regulación M-B de hace 4 meses (21 de agosto de 2026).</span></p>`;
+if(!q.has("quieto")){const l=document.querySelector(".lens").getBoundingClientRect(),e=document.createElement("div");
+ e.innerHTML='<div class="lid"></div><div class="lid r"></div><div class="eye"></div>';
+ e.style.setProperty("--dx",l.x+l.width/2-innerWidth/2+"px");e.style.setProperty("--dy",l.y+l.height/2-innerHeight/2+"px");
+ document.body.append(e);const fin=()=>e.remove();if(!q.has("t"))setTimeout(fin,900);e.onpointerdown=fin;
+ if(q.has("t"))document.getAnimations().forEach(a=>{a.pause();a.currentTime=+q.get("t")});}
+</script></body></html>
