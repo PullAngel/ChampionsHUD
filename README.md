@@ -4,7 +4,9 @@
 
 Overlay de batalla en tiempo real para **Pokémon Champions** (VGC) en Android. Lee el equipo rival por visión por computadora, mantiene memoria completa del combate, calcula daño y velocidad exactos, y descarta hipótesis a medida que aparece evidencia — todo esto offline, en el teléfono, sin interrumpir la partida.
 
-![Champions HUD sobre una batalla real](app/img.png)
+![Tabla de daño del HUD sobre una batalla ilustrativa](docs/capturas/02-damage-calc.png)
+
+*Recreación ilustrativa de un proyecto no oficial: fondos generados con IA; criaturas, nombres y ataques inventados. Más en [docs/capturas](docs/capturas/README.md).*
 
 ---
 
@@ -27,19 +29,20 @@ Overlay de batalla en tiempo real para **Pokémon Champions** (VGC) en Android. 
 
 ## Qué hace
 
-Una burbuja flota sobre el juego. Tocarla abre un panel de cinco pestañas, pensado para horizontal (Champions se juega siempre así) con navegación en un riel vertical en vez de una barra inferior:
+Una burbuja flota sobre el juego. Tocarla abre un panel de seis pestañas, pensado para horizontal (Champions se juega siempre así) con navegación en un riel vertical en vez de una barra inferior:
 
 | Pestaña | Qué resuelve |
 |---|---|
-| **PREVIA** | Con tu equipo cargado y el rival escaneado en team preview, estima qué 4 va a sacar y en qué orden, y te recomienda tus 4 con leads y back — pesando control de velocidad, clima, megas duplicadas y choques de habilidad. Muestra el razonamiento, no solo el resultado. |
-| **CAMPO** | Qué le hace cada uno de los tuyos a cada uno de ellos, qué te hacen a vos, orden de velocidad y estado del campo con contadores. |
+| **PREVIEW** | Con tu equipo cargado y el rival escaneado en team preview, estima qué 4 va a sacar y en qué orden, y te recomienda tus 4 con leads y back — pesando control de velocidad, clima, megas duplicadas y choques de habilidad. Muestra el razonamiento, no solo el resultado. |
+| **FIELD** | Qué le hace cada uno de los tuyos a cada uno de ellos, qué te hacen a vos, orden de velocidad y estado del campo con contadores. |
 | **RIVAL** | Por cada Pokémon rival: objeto, habilidad y movimientos más probables según meta real, afinados con lo que se confirmó durante la partida — con su nivel de confianza (Confirmado / Deducido / Estimado). |
+| **TEAM** | Tus equipos: especies, reparto de puntos, objeto, habilidad y movimientos. |
 | **CALC** | Calculadora manual con chips de los 12 Pokémon en juego, autocompletado de objeto/habilidad/campo desde lo ya confirmado, y comparación de variantes lado a lado. |
-| **⚙** | Formato, actualización del meta sin recompilar, reinicio de combate. |
+| **SETUP** | Formato, actualización del meta sin recompilar, reinicio de combate. |
 
 El resto se deduce solo, con evidencia inspeccionable: si marcás que un Pokémon "se movió antes" y la velocidad necesaria supera su máximo teórico, el Pañuelo Elección queda confirmado. El rango de velocidad se va cerrando con cada orden de turno observado. "Confirmar por daño" en RIVAL descarta todos los repartos incompatibles con el % real que le bajaste.
 
-Un modo compacto (`◱`) colapsa todo a tres bloques para los últimos segundos del turno: qué tirar, qué te hacen, y el orden de velocidad — con el recomendador explicando *por qué* cada movimiento rinde lo que rinde, sin decir cuál usar.
+Un modo compacto colapsa todo a tres bloques para los últimos segundos del turno: qué tirar, qué te hacen, y el orden de velocidad — con el recomendador explicando *por qué* cada movimiento rinde lo que rinde, sin decir cuál usar.
 
 ## Por qué existe
 
