@@ -84,15 +84,20 @@ def check_meta_vs_canonical(meta, tables, dex):
         return
     valid_items = tables["items"] | tables["mega_items"]
     valid_moves = tables["moves"] | tables["move_es_alt_keys"]
+    if dex:  # lo que el HUD suma desde dex.json al arrancar (registerDexItems)
+        valid_items |= set(dex.get("items", [])) | {m["stone"] for m in dex.get("megas", [])}
     dex_moves = set(m["n"] for m in dex["moves"].values()) if dex else set()
     valid_moves |= dex_moves
-    valid_abilities = tables["abilities"]
+    valid_abilities = set(tables["abilities"])
+    if dex:
+        valid_abilities |= {slug(x) for sp in dex["species"].values() for x in sp["a"]}
 
     legal_nums = set(s["dex"] for s in load_json(SPRITE_INDEX, "sprite_index.json").get("sprites", [])) \
         if SPRITE_INDEX.exists() else set()
 
     for dexnum, entry in meta.get("species", {}).items():
-        if legal_nums and int(dexnum) not in legal_nums:
+        n = int(dexnum)
+        if legal_nums and (n if n < 900000 else (n - 900000) // 10) not in legal_nums:
             err(f"meta.json: especie {dexnum} no está en sprite_index.json (no es legal hoy)")
         for name, pct in entry.get("items", []):
             if name not in valid_items:
@@ -137,6 +142,27 @@ def check_dex_format(dex):
         warn(f"dex.json: versión de formato inesperada ({dex.get('v')}), el código espera v=1")
     if not dex.get("species") or not dex.get("moves") or not dex.get("learnsets"):
         err("dex.json: faltan claves species/moves/learnsets")
+
+
+def check_dex_champions(dex, idx):
+    """Una especie con sprite en Champions y sin datos propios es una carga a medias."""
+    if dex is None or idx is None:
+        return
+    if dex.get("mod") != "champions":
+        warn("dex.json: generado sin los cambios propios de Champions — corré build_dex.py")
+        return
+    nums = {sp["num"] for sp in dex["species"].values()}
+    claves = [sp.get("key") for sp in dex["species"].values()]
+    if None in claves or len(set(claves)) != len(claves):
+        err("dex.json: hay especies sin clave o con la clave repetida")
+    for n in sorted({s["dex"] for s in idx.get("sprites", [])} - nums):
+        err(f"dex.json: la especie {n} tiene sprite pero no datos")
+    for k in dex["species"]:
+        if not dex["learnsets"].get(k):
+            err(f"dex.json: {k} no tiene learnset")
+    for m in dex.get("megas", []):
+        if m["base"] not in dex["species"] or m["mega"] not in dex["species"]:
+            err(f"dex.json: {m['stone']} apunta a una forma que no existe")
 
 
 def check_sprite_index_format(idx):
@@ -212,6 +238,7 @@ def main():
 
     check_dex_format(dex)
     check_sprite_index_format(sprite_idx)
+    check_dex_champions(dex, sprite_idx)
 
     if warnings:
         print(f"{len(warnings)} advertencia(s):")

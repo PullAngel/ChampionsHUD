@@ -46,6 +46,14 @@ class TestNombresDeBulbagarden(unittest.TestCase):
         self.assertEqual(bsi.parse("File:Menu CP 0128-Paldea Aqua shiny.png", False),
                          (128, "paldea aqua", "0128-paldea-aqua-shiny", True))
 
+    def test_prefijo_nuevo_menu_champs(self):
+        # Bulbagarden renombró todo de «Menu CP» a «Menu Champs» (2026-12): los
+        # 844 archivos quedaron sin reconocer. El slug tiene que ser el mismo.
+        for viejo, nuevo in (("Menu CP 0003-Mega shiny.png", "Menu Champs 0003-Mega shiny.png"),
+                             ("Menu CP 0006.png", "Menu_Champs_0006.png")):
+            self.assertEqual(bsi.parse("File:" + viejo, False), bsi.parse("File:" + nuevo, False))
+        self.assertEqual(bsi.parse("File:Menu Champs 0445-Mega Z.png", False)[2], "0445-mega-z")
+
     def test_nombre_que_no_cuadra_devuelve_none(self):
         # Tiene que devolver None, no adivinar: un nombre no reconocido se
         # reporta, no se mete en el índice con datos inventados.

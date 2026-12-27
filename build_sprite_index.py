@@ -240,7 +240,9 @@ def list_category(sess, category):
 # El patron anterior lo esperaba al principio, asi que descartaba en silencio
 # los que no tenian forma con guion — dos tercios de la categoria — y a los que
 # si tenian les metia « shiny» dentro del nombre de la forma.
-NAME_RE = re.compile(r"^Menu[ _]CP[ _](\d{4})(?:-(.+?))?(?:[ _]shiny)?\.png$", re.I)
+# «Menu CP» pasó a llamarse «Menu Champs» en Bulbagarden (visto el 2026-12-27).
+# Se aceptan los dos prefijos: el slug resultante es el mismo.
+NAME_RE = re.compile(r"^Menu[ _](?:CP|Champs)[ _](\d{4})(?:-(.+?))?(?:[ _]shiny)?\.png$", re.I)
 
 
 def parse(title, from_shiny_cat):

@@ -61,6 +61,24 @@ class TestTablasCanonicas(unittest.TestCase):
         r = bm.resolve_item("Staraptite", self.item_es_by_en, self.mega_by_norm)
         self.assertIsNone(r)
 
+    def test_lo_que_trae_el_dex_completa_las_tablas(self):
+        # Con la fuente real (dex.json) la misma piedra SÍ resuelve, y una que
+        # ya existía con clave española vuelve a esa clave en vez de duplicarse.
+        dex = {"items": ["Objeto Nuevo"],
+               "species": {"staraptor": {"num": 398, "a": ["Habilidad Nueva"]},
+                           "staraptormega": {"num": 398, "a": []},
+                           "lucario": {"num": 448, "a": []}, "lucariomega": {"num": 448, "a": []},
+                           "lucariomegaz": {"num": 448, "a": []}},
+               "megas": [{"stone": "Staraptite", "base": "staraptor", "mega": "staraptormega"},
+                         {"stone": "Lucarionite", "base": "lucario", "mega": "lucariomega"},
+                         {"stone": "Lucarionite Z", "base": "lucario", "mega": "lucariomegaz"}]}
+        it, mg, ab = bm.load_canonical_tables(dex)
+        self.assertEqual(bm.resolve_item("Staraptite", it, mg), "Staraptite")
+        self.assertEqual(bm.resolve_item("Lucarionite", it, mg), "Lucarita")
+        self.assertEqual(bm.resolve_item("Lucarionite Z", it, mg), "Lucarionite Z")
+        self.assertEqual(bm.resolve_item("Objeto Nuevo", it, mg), "Objeto Nuevo")
+        self.assertEqual(bm.resolve_ability("Habilidad Nueva", ab), "habilidadnueva")
+
     def test_habilidad_resuelve_a_slug_conocido(self):
         self.assertIn("intimidate", self.abil_slugs)
         self.assertEqual(bm.resolve_ability("Intimidate", self.abil_slugs), "intimidate")

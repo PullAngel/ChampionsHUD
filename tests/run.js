@@ -2666,7 +2666,7 @@ check("validate_data.py corre limpio contra el estado actual del repo", () => {
 // semanas sin que ninguna corrida lo dijera.
 // Se enganchan acá para que "correr los tests" signifique una sola cosa.
 for (const archivo of ["test_build_meta.py", "test_build_meta_v2.py",
-                       "test_sprite_provider.py"]) {
+                       "test_sprite_provider.py", "test_build_dex.py"]) {
   const ruta = path.join(__dirname, archivo);
   if (!fs.existsSync(ruta)) continue;
   check(`${archivo} pasa (generadores de datos)`, () => correrPython(ruta, archivo));
@@ -3298,6 +3298,83 @@ function loadHome() {
   return { home: box, full: html };
 }
 const HOY = Date.UTC(2026, 11, 26);
+
+// ── datos de temporada que entran por dex.json (registerDexItems) ──
+function motorConDex(raw) {
+  const html = fs.readFileSync(HUD_PATH, "utf-8");
+  const src = html.slice(html.indexOf("<script>") + 8, html.indexOf("function vPre(){"));
+  const box = { Android: { loadDex: () => raw }, localStorage: { getItem: () => null, setItem() {} }, setTimeout, clearTimeout, console };
+  box.window = box;
+  vm.createContext(box);
+  vm.runInContext(src + `
+loadDex(); Object.assign(this,{SPD,MEGA,MEGA_EN,MV,IT,ITEMS,ABIL,ABIL_I18N,LEARN,SLUG,itName,findItem,isMega,canMega,megasDe,dexConForma,elegible,learnable,findSpecies,setLang:v=>{LANG=v}});`, box);
+  return box;
+}
+const DEX_RAW = fs.readFileSync(path.join(ROOT, "app/src/main/assets/dex.json"), "utf-8");
+
+check("toda megapiedra legal funciona: se reconoce, da stats del dex y su habilidad", () => {
+  const E2 = motorConDex(DEX_RAW), d = JSON.parse(DEX_RAW);
+  assert(d.megas.length > 70, "el dex tiene que traer las megapiedras");
+  for (const m of d.megas) {
+    const k = E2.findItem(m.stone), g = d.species[m.mega];
+    if (!E2.elegible(d.species[m.base].key)) continue; // cosmética: juega como la base
+    assert(k && E2.MEGA[k], `${m.stone} no se reconoce`);
+    const dex = E2.canMega({ item: k, dex: d.species[m.base].key });
+    assertEqual(JSON.stringify(E2.SPD[dex].slice(0, 7)), JSON.stringify([g.n, ...g.s]), m.stone);
+    assertEqual(E2.ABIL[dex][0], E2.ABIL_I18N[E2.ABIL[dex][0]] && g.a[0].toLowerCase().replace(/[^a-z0-9]/g, ""), m.stone);
+    assert(E2.isMega(k), `${m.stone} no cuenta como mega`);
+    assertEqual(E2.itName(k), m.stone, "en inglés se muestra el nombre del juego");
+  }
+  assertEqual(E2.findItem("Lucarionite"), "Lucarita", "no se duplica la clave vieja");
+  assertEqual(new Set(Object.values(E2.MEGA).map(g => g[0])).size, Object.keys(E2.MEGA).length, "claves de mega repetidas");
+});
+
+check("todo objeto legal del dex se puede elegir, y sin duplicados", () => {
+  const E2 = motorConDex(DEX_RAW), d = JSON.parse(DEX_RAW);
+  const mal = d.items.filter(en => !E2.IT.some(x => x[1] === en && E2.ITEMS.includes(x[0])));
+  assertEqual(mal.join(", "), "", "objetos sin fila");
+  assertEqual(new Set(E2.ITEMS).size, E2.ITEMS.length, "objetos repetidos");
+  assertEqual(E2.findItem("Assault Vest"), "Chaleco Asalto");
+});
+
+check("especies nuevas de M-C/M-D cargadas con movimientos de Champions", () => {
+  const E2 = motorConDex(DEX_RAW);
+  for (const n of ["Heatran", "Dondozo", "Regieleki", "Rillaboom", "Flygon", "Porygon-Z"]) {
+    const x = Number(Object.keys(E2.SPD).find(k => E2.SPD[k][0] === n));
+    assert(x && E2.learnable(x)?.length > 10, `${n} sin datos`);
+  }
+  assertEqual(E2.MV["Rock Slide"][5], 95);
+  const k = Object.keys(E2.MV).find(k => k !== "Rock Slide" && E2.MV[k][7] === "Rock Slide");
+  if (k) assertEqual(E2.MV[k][5], 95, "la fila en español queda sincronizada");
+});
+
+check("Elección, Chaleco Asalto y Globo Helio en el cálculo", () => {
+  const max = o => { const r = E.calc({ atk: 445, def: 727, ...o }); return r.R[15]; };
+  const f = { move: "Terremoto" }, s = { atk: 94, move: "Bola Sombra" };
+  assert(E.calc({ atk: 94, def: 700, move: s.move }), "el fixture usa un movimiento especial que existe");
+  const cerca = (a, b, m) => assert(Math.abs(a / b - 1.5) < 0.05, `${m}: ${a}/${b}`);
+  cerca(max({ ...f, aItem: "Cinta Elección" }), max(f), "Cinta sube lo físico");
+  assertEqual(max({ ...f, aItem: "Gafas Elección" }), max(f), "Gafas no tocan lo físico");
+  const e = o => E.calc({ atk: 94, def: 700, move: s.move, ...o }).R[15];
+  cerca(e({ aItem: "Gafas Elección" }), e({}), "Gafas suben lo especial");
+  cerca(e({}), e({ dItem: "Chaleco Asalto" }), "Chaleco baja lo especial");
+  assertEqual(max({ ...f, dItem: "Globo Helio" }), 0, "Globo Helio: inmune a Tierra");
+});
+
+check("las formas se eligen: clave propia, escaneo con forma y home.html de acuerdo", () => {
+  const E2 = motorConDex(DEX_RAW), d = JSON.parse(DEX_RAW);
+  const w = E2.dexConForma(479, "wash");
+  assertEqual(E2.SPD[w][0], "Rotom-Wash");
+  assertEqual(E2.SPD[E2.dexConForma(38, "alola")][0], "Ninetales-Alola");
+  assertEqual(E2.SPD[E2.dexConForma(128, "paldea aqua")][0], "Tauros-Paldea-Aqua");
+  assertEqual(E2.SPD[E2.dexConForma(678, "female")][0], "Meowstic-F");
+  assertEqual(E2.dexConForma(681, "blade"), 681, "Aegislash-Blade es de combate: no se elige");
+  assertEqual(E2.dexConForma(6, "mega x"), 6, "una mega no se elige como especie");
+  assert(E2.elegible(w) && E2.learnable(w).includes("Hydro Pump"));
+  assertEqual(E2.canMega({ item: "Meowsticite", dex: E2.dexConForma(678, "female") }), d.species.meowsticfmega.key);
+  // Fijadas a propósito: van adentro de los equipos guardados.
+  assertEqual(w, 904792); assertEqual(d.species.ninetalesalola.key, 900381);
+});
 
 check("home.html numera las especies igual que loadDex() en hud.html", () => {
   const raw = fs.readFileSync(path.join(ROOT, "app/src/main/assets/dex.json"), "utf-8");

@@ -213,8 +213,8 @@ def main():
                "  dex       parche de balance — stats/movimientos/habilidades\n"
                "  completo  Pokémon u objetos nuevos — regenera todo\n")
     ap.add_argument("nivel", choices=list(NIVELES))
-    ap.add_argument("--regulacion", default="M-B",
-                    help="regulación de Limitless a bajar (default: M-B)")
+    ap.add_argument("--regulacion", default="auto",
+                    help="regulación de Limitless a bajar (default: la vigente)")
     ap.add_argument("--torneos", type=int, default=40,
                     help="cuántos torneos recientes procesar (default: 40)")
     ap.add_argument("--dias", type=int, default=None,

@@ -97,7 +97,7 @@ def slug(s: str) -> str:
 # ── Tablas canónicas: se leen de hud.html, no se duplican a mano ──
 # (mismo principio que ya usa validate_data.py: una sola fuente de verdad)
 
-def load_canonical_tables():
+def load_canonical_tables(dex=None):
     html = HUD.read_text(encoding="utf-8")
 
     it_start = html.index("const IT=[")
@@ -132,7 +132,30 @@ def load_canonical_tables():
     abil_end = html.index("\n};", abil_start)
     abil_slugs = set(re.findall(r"(\w+):\{en:", html[abil_start:abil_end]))
 
+    if dex:
+        completar_tablas(dex, item_es_by_en, mega_by_norm, mega_block, abil_slugs)
     return item_es_by_en, mega_by_norm, abil_slugs
+
+
+def completar_tablas(dex, item_es_by_en, mega_by_norm, mega_block, abil_slugs):
+    """Suma lo que el dex trae y hud.html no tiene embebido, con la MISMA regla
+    que registerDexItems() en hud.html: una piedra se identifica por especie base
+    y sufijo X/Y/Z (así «Lucarionite» cae en la clave vieja «Lucarita»)."""
+    clave = {}
+    for k, num in re.findall(r'"([^"]+)":\[\d+,(\d+)\]', mega_block):
+        suf = re.search(r" ([XYZ])$", k)
+        clave[(int(num), suf.group(1).lower() if suf else "")] = k
+    for m in dex.get("megas", []):
+        suf = re.search(r"mega([xyz]?)$", m["mega"])
+        if dex["species"][m["base"]].get("pick"):
+            continue    # la misma piedra ya entró por la forma base
+        num = dex["species"][m["base"]]["num"]
+        k = clave.get((num, suf.group(1) if suf else ""), m["stone"])
+        mega_by_norm[slug(m["stone"])] = k
+    for en in dex.get("items", []):
+        item_es_by_en.setdefault(slug(en), en)
+    for sp in dex["species"].values():
+        abil_slugs.update(slug(x) for x in sp["a"])
 
 
 def load_dex():
@@ -151,11 +174,16 @@ def load_legal_dex_nums():
 
 
 def build_species_index(dex):
-    """norm(nombre) -> num de Pokédex, para especies base y formas."""
+    """norm(nombre) -> clave de la especie en el HUD.
+
+    Una forma elegible (`pick`) tiene clave propia: antes Ninetales y
+    Ninetales-Alola sumaban al mismo 38 y su meta salía mezclada. Las formas
+    cosméticas y de combate siguen cayendo en el número de la base."""
     idx = {}
+    clave = lambda sp: sp["key"] if sp.get("pick") else sp["num"]
     for key, sp in dex["species"].items():
-        idx.setdefault(slug(sp["n"]), sp["num"])
-        idx.setdefault(slug(key), sp["num"])
+        idx.setdefault(slug(sp["n"]), clave(sp))
+        idx.setdefault(slug(key), clave(sp))
     return idx
 
 
@@ -179,7 +207,17 @@ REGIONAL_PREFIX = {"alolan": "alola", "galarian": "galar",
                     "hisuian": "hisui", "paldean": "paldea"}
 # Casos puntuales que ni el prefijo regional ni la inversión resuelven —
 # confirmados contra un lote real, se agregan a mano de a uno, nunca a ciegas.
-SPECIES_ALIAS = {"eternal flower floette": "floette-eternal"}
+SPECIES_ALIAS = {"eternal flower floette": "floette-eternal",
+                 "floette": "floette-eternal",       # la única Floette legal
+                 "tatsugiri droopy form": "tatsugiri-droopy",
+                 "tatsugiri stretchy form": "tatsugiri-stretchy",
+                 "low key toxtricity": "toxtricity-low-key"}
+
+
+def num_base(clave):
+    """Número de Pokédex de una clave (las formas son 900000+num*10+n)."""
+    clave = int(clave)
+    return (clave - 900000) // 10 if clave >= 900000 else clave
 
 
 def resolve_species(name, species_idx):
@@ -237,6 +275,14 @@ def resolve_format(regulation):
     vgc = next((g for g in games if g.get("id") == GAME), None)
     if not vgc:
         raise RuntimeError(f"Limitless no tiene el juego {GAME!r} en /games")
+    if regulation == "auto":
+        # La vigente es la última letra de la serie M-* con torneos jugados. El
+        # default fijo «M-B» siguió bajando un meta vencido dos regulaciones.
+        for f in sorted((f for f in vgc["formats"] if re.fullmatch(r"M-[A-Z]", f)), reverse=True):
+            if api_get("tournaments", game=GAME, format=f, limit=1):
+                print(f"  regulación vigente: {f}")
+                return f
+        raise RuntimeError("Limitless no tiene torneos de ninguna regulación M-*")
     if regulation not in vgc.get("formats", {}):
         raise RuntimeError(
             f"Regulación {regulation!r} no está en /games — vigentes: "
@@ -454,7 +500,8 @@ def build_cores(agg, total_teams):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--regulation", default="M-B")
+    ap.add_argument("--regulation", default="auto",
+                    help="M-A, M-B… o «auto» (default): la vigente en Limitless")
     ap.add_argument("--limit", type=int, default=40,
                      help="cuántos torneos recientes procesar (default 40)")
     ap.add_argument("--dias", type=int, default=None,
@@ -481,12 +528,12 @@ def main():
     legal_nums = load_legal_dex_nums()
 
     print("Tablas canónicas de hud.html ...")
-    item_es_by_en, mega_by_norm, abil_slugs = load_canonical_tables()
+    item_es_by_en, mega_by_norm, abil_slugs = load_canonical_tables(dex)
     species_idx = build_species_index(dex)
     move_idx = build_move_index(dex)
 
     print(f"\nFormato: resolviendo {a.regulation!r} contra /games ...")
-    fmt = resolve_format(a.regulation)
+    fmt = a.regulation = resolve_format(a.regulation)
 
     ventana = f"últimos {a.dias} días" if a.dias else f"hasta {a.limit} torneos"
     print(f"\nTorneos recientes ({a.regulation}, {ventana}):")
@@ -505,7 +552,7 @@ def main():
     species = build_species_entries(agg, len(teams))
     if legal_nums:
         antes = len(species)
-        species = {k: v for k, v in species.items() if int(k) in legal_nums}
+        species = {k: v for k, v in species.items() if num_base(k) in legal_nums}
         podadas = antes - len(species)
         if podadas:
             print(f"Podadas {podadas} especies no legales según sprite_index.json.")

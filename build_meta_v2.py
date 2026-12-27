@@ -62,6 +62,7 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -113,6 +114,36 @@ def fetch_cbd_csv(path):
     # reintentar no cambiaba nada). safe="/" para no tocar los separadores
     # de carpeta.
     return _curl_get(CBD_ROOT + quote(path, safe="/"), timeout=20)
+
+
+def csv_dobles(entry):
+    """CSV de dobles de la temporada en curso (el acumulado, no los diarios)."""
+    return next((c["path"] for c in entry.get("battleDataCsvs", [])
+                 if c.get("season") == "Current" and c.get("format") == "Doubles"
+                 and "date" not in c), None)
+
+
+def bajar_csv(entry):
+    """Texto del CSV, o None si falló dos veces (o no hay CSV)."""
+    path = csv_dobles(entry)
+    if not path:
+        return None
+    for intento in (1, 2):
+        try:
+            return fetch_cbd_csv(path)
+        except Exception:
+            if intento == 1:
+                time.sleep(1)  # los fallos vistos son de red, transitorios
+    return None
+
+
+def puesto_cbd(text):
+    """Puesto en el ranking de uso (`column_position`); inf si no viene."""
+    fila = next(csv.DictReader(io.StringIO(text)), None) or {}
+    try:
+        return int(fila.get("column_position"))
+    except (TypeError, ValueError):
+        return float("inf")
 
 
 def parse_cbd_csv(text):
@@ -236,7 +267,7 @@ def main():
     dex = json.loads(dex_path.read_text(encoding="utf-8"))
 
     print("Tablas canónicas de hud.html ...")
-    item_es_by_en, mega_by_norm, abil_slugs = bm.load_canonical_tables()
+    item_es_by_en, mega_by_norm, abil_slugs = bm.load_canonical_tables(dex)
     species_idx = bm.build_species_index(dex)
     move_idx = bm.build_move_index(dex)
 
@@ -248,31 +279,26 @@ def main():
     species = dict(base.get("species", {}))  # copia -- no muta el objeto base
     unresolved_species, unresolved_moves, unresolved_items, unresolved_abilities = [], [], [], []
     matched, csv_failed = 0, 0
+    puestos = {}
+
+    # 4 conexiones, no más: es un sitio de comunidad. En serie eran ~5 minutos.
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        textos = dict(zip((id(e) for e in cbd["pokemon"]),
+                          ex.map(bajar_csv, cbd["pokemon"])))
 
     for i, entry in enumerate(cbd["pokemon"], 1):
         num = resolve_cbd_species(entry, species_idx)
         if num is None:
             unresolved_species.append(entry.get("showdownId") or entry.get("name"))
             continue
-        doubles_csv = next((c["path"] for c in entry.get("battleDataCsvs", [])
-                             if c.get("season") == "Current" and c.get("format") == "Doubles"
-                             and "date" not in c), None)
+        doubles_csv = csv_dobles(entry)
         if not doubles_csv:
             continue
         print(f"  [{i}/{len(cbd['pokemon'])}] {entry.get('showdownId')} ...", end=" ", flush=True)
-        text = None
-        for attempt in (1, 2):
-            try:
-                text = fetch_cbd_csv(doubles_csv)
-                break
-            except Exception as e:
-                if attempt == 2:
-                    csv_failed += 1
-                    print(f"FALLÓ tras reintentar ({e.__class__.__name__})")
-                else:
-                    time.sleep(1)  # casi todos los fallos vistos en la corrida real fueron
-                    # de red, transitorios -- un segundo alcanza y sobra antes de reintentar.
+        text = textos[id(entry)]
         if text is None:
+            csv_failed += 1
+            print("FALLÓ tras reintentar")
             continue
         rows = parse_cbd_csv(text)
 
@@ -282,6 +308,12 @@ def main():
         unresolved_moves += umv; unresolved_items += uit; unresolved_abilities += uab
 
         key = str(num)
+        # Las formas cosméticas (Tatsugiri) y de combate comparten clave con la
+        # base. Vale la ficha más usada, no la última en orden alfabético.
+        puesto = puesto_cbd(text)
+        if key in puestos and puestos[key] <= puesto:
+            continue
+        puestos[key] = puesto
         entry_out = dict(species.get(key, {}))  # conserva usage/moves/items/abilities/sets/cores de Limitless si ya existía
         entry_out["cbdMoves"] = moves
         entry_out["cbdItems"] = items
@@ -298,7 +330,6 @@ def main():
         species[key] = entry_out
         matched += 1
         print("ok")
-        time.sleep(0.15)  # 236 requests -- no hay apuro, ver nota de build_meta.py
 
     for label, lst in (("especies", unresolved_species), ("movimientos", unresolved_moves),
                         ("ítems", unresolved_items), ("habilidades", unresolved_abilities)):

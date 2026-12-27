@@ -95,9 +95,9 @@ Todo lo que el motor usa en combate está local — nada depende de una llamada 
 
 | Archivo | Lo genera | Contenido real hoy |
 |---|---|---|
-| `sprite_index.json` | `build_sprite_index.py` | 718 huellas de sprites (incluye variocolor) desde Bulbagarden Archives — ~972 KB |
-| `dex.json` | `build_dex.py` | 366 especies, 684 movimientos y sus learnsets desde Pokémon Showdown, recortados a lo que existe en Champions — ~508 KB |
-| `meta.json` | `build_meta.py` + `build_meta_v2.py` | Uso real de **4.076 equipos de 97 torneos** de la API pública de Limitless TCG (Reg. M-B), fusionado con reparto de EVs y naturaleza de Champions Battle Data (235/236 especies) — ~280 KB |
+| `sprite_index.json` | `build_sprite_index.py` | 844 huellas de sprites (la mitad, variocolor) desde Bulbagarden Archives — ~1,1 MB |
+| `dex.json` | `build_dex.py` | 390 especies y formas, 520 movimientos, learnsets, 93 objetos y 89 megapiedras desde Pokémon Showdown, **con los cambios propios de Champions** — ~380 KB |
+| `meta.json` | `build_meta.py` + `build_meta_v2.py` | Uso real de **738 equipos de 19 torneos** de la API pública de Limitless TCG (Reg. M-D, que recién empieza), fusionado con reparto de EVs y naturaleza de Champions Battle Data (286 especies y formas) — ~300 KB |
 
 `meta.json` trae metadatos de procedencia en el propio archivo (`source`, `sourceCounts`, `generatedAt`, `partial`) para que el HUD sepa distinguir datos reales de estimados y avisarlo en pantalla en vez de mostrar falsa precisión.
 
@@ -172,6 +172,7 @@ ChampionsHUD/
 │   ├── run.js                  # 239 tests del motor, sandbox de Node sin dependencias
 │   ├── test_build_meta.py
 │   ├── test_build_meta_v2.py
+│   ├── test_build_dex.py
 │   └── test_sprite_provider.py  # Contrato de las fuentes de sprites
 ├── docs/                       # Visión, arquitectura, decisiones (ADR), auditoría, roadmap
 ├── GUIA-INSTALACION.md         # Guía paso a paso sin asumir experiencia previa con Android

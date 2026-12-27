@@ -498,3 +498,11 @@ Pedido de Angel. `home.html` + puente `Home` (decisión #28), estado del servici
 ## Fase 5 en adelante — Ver `future.md`
 
 Todo lo que depende de una decisión de negocio no tomada todavía (licencias, publicidad activa, sincronización multi-dispositivo, análisis de hábitos a largo plazo, multi-idioma completo, clientes en otras plataformas) vive documentado en [`future.md`](./future.md) y se aborda cuando corresponda, sin condicionar las fases anteriores.
+
+## Actualización a Regulación M-D (2026-12-27, rama `feat/actualizacion-datos`)
+
+- **La automatización estaba rota y no se notaba:** Bulbagarden renombró los archivos de «Menu CP» a «Menu Champs» y ningún sprite se reconocía. `parse()` acepta los dos.
+- 45 especies nuevas de M-C y M-D, 10 megas, 20 objetos (Elección, Chaleco Asalto, Globo Helio y Gema Normal entran en `calc()`), 28 habilidades. Detalle de la fuente en `decisions.md` #29.
+- 33 formas elegibles. El escaneo ya las distinguía; el HUD tiraba ese dato.
+- **Verificado:** suite completa, `validate_data.py`, APK debug compilado y el HUD renderizado en navegador con los datos reales. **Falta en el teléfono:** escanear un team preview con ingresos nuevos y formas.
+- **No modelado en `calc()`:** Aura Guard (mitad de daño por contacto), Transistor, Dragon's Maw, Punk Rock, Steely Spirit y las habilidades de cuerpo que ya faltaban. El dex no trae todavía la marca de contacto.

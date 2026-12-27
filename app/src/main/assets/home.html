@@ -103,7 +103,7 @@ function dexPorNumero(dex){
   const out={},byNum={};
   for(const k in (dex&&dex.species)||{}){
     const sp=dex.species[k];
-    const key=byNum[sp.num]?900000+sp.num*10+(Object.keys(byNum).length%10):sp.num;
+    const key=sp.key||(byNum[sp.num]?900000+sp.num*10+(Object.keys(byNum).length%10):sp.num);
     byNum[key]=1; out[key]=sp;
   }
   return out;

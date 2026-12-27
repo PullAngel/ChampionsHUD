@@ -528,15 +528,19 @@ Object.assign(SPD,{
 995311:["Audino-Mega",103,60,126,80,126,50,"NOR","FAI"]});
 const S=d=>{const r=SPD[d];return r?{n:r[0],s:[r[1],r[2],r[3],r[4],r[5],r[6]],t:r.slice(7)}:null};
 let DEXN=Object.keys(SPD).map(Number).filter(d=>d<900000).sort((a,b)=>S(a).n.localeCompare(S(b).n));
+/** Clave interna de la piedra -> nombre en inglés, el que muestra el juego. */
+const MEGA_EN={};
 /** Piedra equipada válida para esta especie. */
-const canMega=m=>{const g=MEGA[m.item];return g&&g[1]===m.dex?g[0]:null};
+const megaDe=(g,dex)=>!g?null:g[1]===dex?g[0]:(g[2]&&g[2][dex])||null;   // g[2]: otras formas base
+const megasDe=dex=>Object.values(MEGA).map(g=>megaDe(g,dex)).filter(Boolean);
+const canMega=m=>megaDe(MEGA[m.item],m.dex);
 /** Dex efectivo: la mega SOLO cuenta si ya megaevolucionó de verdad.
    Llevar la piedra no implica usarla: Tyranitar espera para reinstalar arena,
    y hay equipos que traen la piedra y nunca megaevolucionan. */
 const myDex=m=>(m.mega&&canMega(m))?canMega(m):m.dex;
 
-/* Objetos REALES de Champions (lista de WikiDex). Ojo: no existen Chaleco
-   Asalto, Cinta Elección ni Anteojos Elección. "Focus Sash" es Banda Aguante y
+/* Objetos REALES de Champions. Los que falten acá los suma registerDexItems()
+   desde dex.json, con el nombre en inglés. "Focus Sash" es Banda Aguante y
    "Light Clay" es Refleluz. Cada entrada: [es, en, categoria]. */
 const IT=[
 ["—","—","x"],
@@ -554,6 +558,14 @@ const IT=[
 ["Muda Concha","Shed Shell","sup"],["Raíz Grande","Big Root","sup"],
 ["Cascabel Nácar","Shell Bell","sup"],["Polvo Brillo","Bright Powder","sup"],
 ["Bola Luminosa","Light Ball","dmg"],
+// sumados entre M-C y M-D (tabla «champions» de Showdown; nombres de PokeAPI)
+["Cinta Elección","Choice Band","dmg"],["Gafas Elección","Choice Specs","dmg"],["Chaleco Asalto","Assault Vest","def"],
+["Seguro Debilidad","Weakness Policy","sup"],["Globo Helio","Air Balloon","def"],["Casco Dentado","Rocky Helmet","sup"],
+["Gema Normal","Normal Gem","dmg"],["Llamasfera","Flame Orb","sup"],["Toxisfera","Toxic Orb","sup"],
+["Hierba Copia","Mirror Herb","sup"],["Nerviosfera","Adrenaline Orb","sup"],["Botón Escape","Eject Button","sup"],
+["Tarjeta Roja","Red Card","sup"],["Semilla Electro","Electric Seed","sup"],["Semilla Hierba","Grassy Seed","sup"],
+["Semilla Bruma","Misty Seed","sup"],["Semilla Psique","Psychic Seed","sup"],["Cubresuelos","Terrain Extender","sup"],
+["Banda Atadura","Binding Band","sup"],["Puerro","Leek","dmg"],
 // bayas curativas y de resistencia
 ["Baya Zidra","Sitrus Berry","def"],["Baya Aranja","Oran Berry","def"],
 ["Baya Zreza","Cheri Berry","def"],["Baya Atania","Chesto Berry","def"],
@@ -706,7 +718,8 @@ const MOVES=Object.keys(MV);
 const ES_ALT={"Wave Crash": "Embate Aqua", "Make It Rain": "Lluvia de Oro", "Flash Cannon": "Foco Resplandor", "Matcha Gotcha": "Matcha Sorpresa", "Weather Ball": "Meteorobola", "Hurricane": "Vendaval", "Rage Powder": "Polvo Ira", "Follow Me": "Señuelo", "Wide Guard": "Vasta Guardia", "Trick": "Truco", "Taunt": "Mofa", "Life Dew": "Gota Vital", "Electro Shot": "Electrocañón", "Sal Cura ": "Salazón"};
 let LANG=(()=>{try{return localStorage.getItem("hudLang")||"en"}catch(e){return "en"}})();
 const mvName=k=>LANG==="en"?(MV[k]?MV[k][7]||k:k):(ES_ALT[k]||k);
-const itName=it=>{const r=IT.find(x=>x[0]===it||x[1]===it);
+const itName=it=>{if(MEGA[it])return LANG==="en"?MEGA_EN[it]||it:it;
+  const r=IT.find(x=>x[0]===it||x[1]===it);
   return r?(LANG==="en"?r[1]:r[0]):it};
 const ITEMS=IT.map(x=>x[0]);   // clave interna siempre en español
 
@@ -769,7 +782,15 @@ telepathy:{en:"Telepathy",es:"Telepatía"},thickfat:{en:"Thick Fat",es:"Sebo"},t
 toxicdebris:{en:"Toxic Debris",es:"Capa Tóxica"},trace:{en:"Trace",es:"Calco"},unaware:{en:"Unaware",es:"Ignorante"},unburden:{en:"Unburden",es:"Liviano"},
 unnerve:{en:"Unnerve",es:"Nerviosismo"},unseenfist:{en:"Unseen Fist",es:"Puño Invisible"},vitalspirit:{en:"Vital Spirit",es:"Espíritu Vital"},voltabsorb:{en:"Volt Absorb",es:"Absorbe Electricidad"},
 wanderingspirit:{en:"Wandering Spirit",es:"Alma Errante"},waterabsorb:{en:"Water Absorb",es:"Absorbe Agua"},waterbubble:{en:"Water Bubble",es:"Pompa"},weakarmor:{en:"Weak Armor",es:"Armadura Frágil"},
-whitesmoke:{en:"White Smoke",es:"Humo Blanco"},zerotohero:{en:"Zero to Hero",es:"Cambio Heroico"}
+whitesmoke:{en:"White Smoke",es:"Humo Blanco"},zerotohero:{en:"Zero to Hero",es:"Cambio Heroico"},
+// ingresos de M-C y M-D (PokeAPI; Special Order no tiene nombre oficial en español)
+rattled:{en:"Rattled",es:"Cobardía"},liquidooze:{en:"Liquid Ooze",es:"Lodo Líquido"},toxicboost:{en:"Toxic Boost",es:"Ímpetu Tóxico"},colorchange:{en:"Color Change",es:"Cambio Color"},
+auraguard:{en:"Aura Guard",es:"Aura Protectora"},download:{en:"Download",es:"Descarga"},watercompaction:{en:"Water Compaction",es:"Hidrorrefuerzo"},slowstart:{en:"Slow Start",es:"Inicio Lento"},
+grasspelt:{en:"Grass Pelt",es:"Manto Frondoso"},emergencyexit:{en:"Emergency Exit",es:"Retirada"},grassysurge:{en:"Grassy Surge",es:"Herbogénesis"},libero:{en:"Libero",es:"Líbero"},
+runaway:{en:"Run Away",es:"Fuga"},stakeout:{en:"Stakeout",es:"Vigilante"},punkrock:{en:"Punk Rock",es:"Punk Rock"},steelyspirit:{en:"Steely Spirit",es:"Alma Acerada"},
+psychicsurge:{en:"Psychic Surge",es:"Psicogénesis"},transistor:{en:"Transistor",es:"Transistor"},dragonsmaw:{en:"Dragon's Maw",es:"Mandíbula Dragón"},seedsower:{en:"Seed Sower",es:"Disemillar"},
+guarddog:{en:"Guard Dog",es:"Perro Guardián"},costar:{en:"Costar",es:"Unísono"},waterveil:{en:"Water Veil",es:"Velo Agua"},commander:{en:"Commander",es:"Comandar"},
+stormdrain:{en:"Storm Drain",es:"Colector"},specialorder:{en:"Special Order",es:"Special Order"},thermalexchange:{en:"Thermal Exchange",es:"Termoconversión"}
 };
 /** Descripción de cada habilidad, en inglés (PokeAPI, verificado 2026-08-02
     — 201/201 encontradas, incluidas las propias de Champions: eelevate,
@@ -781,6 +802,33 @@ whitesmoke:{en:"White Smoke",es:"Humo Blanco"},zerotohero:{en:"Zero to Hero",es:
     juego como especie/movimiento/ítem, así que no exige el mismo estándar
     bilingüe (decisión #7) que esos sí tienen. */
 const ABIL_DESC={
+rattled:"Raises Speed one stage upon being hit by a Dark, Ghost, or Bug move.",
+liquidooze:"Damages opponents using leeching moves for as much as they would heal.",
+toxicboost:"Increases Attack to 1.5× when poisoned.",
+colorchange:"Changes type to match when hit by a damaging move.",
+auraguard:"A Pokémon with Aura Guard takes half damage from moves that make contact.",
+download:"Raises the attack stat corresponding to the opponents' weaker defense one stage upon entering battle.",
+watercompaction:"Raises this Pokémon's Defense by two stages when it's hit by a Water move.",
+slowstart:"Halves Attack and Speed for five turns upon entering battle.",
+grasspelt:"Boosts Defense while Grassy Terrain is in effect.",
+emergencyexit:"This Pokémon automatically switches out when its HP drops below half.",
+grassysurge:"When this Pokémon enters battle, it changes the terrain to Grassy Terrain.",
+libero:"Libero changes the Pokémon's type to that of its previously used attack.",
+runaway:"Ensures success fleeing from wild battles.",
+stakeout:"This Pokémon's moves have double power against Pokémon that switched in this turn.",
+punkrock:"Boosts sound-based moves and halves damage from the same moves.",
+steelyspirit:"Powers up ally Pokémon's Steel-type moves.",
+psychicsurge:"When this Pokémon enters battle, it changes the terrain to Psychic Terrain.",
+transistor:"Powers up Electric-type moves.",
+dragonsmaw:"Powers up Dragon-type moves.",
+seedsower:"Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
+guarddog:"Boosts Attack if intimidated, and prevents being forced to switch out.",
+costar:"Copies ally's stat changes on entering battle.",
+waterveil:"Prevents burns.",
+commander:"Goes inside the mouth of an ally Dondozo if one is on the field.",
+stormdrain:"Redirects single-target Water moves to this Pokémon where possible. Absorbs Water moves, raising Special Attack one stage.",
+specialorder:"When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.",
+thermalexchange:"Raises Attack when hit by a Fire-type move. Cannot be burned.",
 adaptability:"Increases the same-type attack bonus from 1.5× to 2×.",
 aerilate:"Turns the bearer's Normal moves into Flying moves and strengthens them to 1.3× their power.",
 aftermath:"Damages the attacker for 1/4 its max HP when knocked out by a contact move.",
@@ -979,7 +1027,7 @@ const roleOfMove=k=>ROLE_MV[k]||ROLE_MV_EN[k]||null;
 const ROLE_AB={drought:"sol",drizzle:"lluvia",sandstream:"arena",prankster:"bromista",
 intimidate:"intimida",psychicsurge:"prioridad",grassysurge:"campo",
 hospitality:"apoyo",supremeoverlord:"escala"};
-const isMega=i=>/ita( |$)|ita[XY]?$/i.test(i||"");
+const isMega=i=>!!MEGA[i]||/ita( |$)|ita[XY]?$/i.test(i||"");
 
 const TY=["NOR","FIR","WAT","ELE","GRA","ICE","FIG","POI","GRO","FLY","PSY","BUG","ROC","GHO","DRA","DAR","STE","FAI"];
 const RAW=[
@@ -1014,8 +1062,10 @@ function calc(o){
   let a=aRaw*stg(aB,o.crit,1);
   let d=dRaw*stg(dB,o.crit,-1);
   if(o.dAb==="marvelscale"&&!phys)d*=1.5;
-  // Champions no tiene Cinta ni Anteojos Elección: los multiplicadores de
-  // objeto son más chicos y van todos en post.
+  // Desde M-D existen los Elección y el Chaleco: multiplican la stat, no el daño.
+  if(o.aItem==="Cinta Elección"&&phys)a=Math.floor(a*1.5);
+  if(o.aItem==="Gafas Elección"&&!phys)a=Math.floor(a*1.5);
+  if(o.dItem==="Chaleco Asalto"&&!phys)d=Math.floor(d*1.5);
   const maxHP=o.dStat?o.dStat[0]:hpOf(D.s[0],o.dHP??0);
   let base=Math.floor(Math.floor(Math.floor(22*m.p*a/d)/50)+2);
   let pre=1;
@@ -1030,10 +1080,10 @@ function calc(o){
     :(o.aAb==="pixilate"&&m.t==="NOR"?1.2:1);
   let e=EFF(mType,D.t);
   // ── inmunidades por habilidad del defensor ──
-  if(o.dAb==="levitate"&&mType==="GRO")e=0;
+  if((o.dAb==="levitate"||o.dItem==="Globo Helio")&&mType==="GRO")e=0;
   if(o.dAb==="flashfire"&&mType==="FIR")e=0;
   if(o.dAb==="marvelscale"&&!phys)e=e;   // sube DefEsp: se refleja abajo
-  if(o.dAb==="waterabsorb"&&mType==="WAT")e=0;
+  if((o.dAb==="waterabsorb"||o.dAb==="stormdrain")&&mType==="WAT")e=0;
   if((o.dAb==="lightningrod"||o.dAb==="motordrive")&&mType==="ELE")e=0;
   let post=1;
   if(o.screen&&!o.crit)post*= o.doubles?(2/3):.5;
@@ -1043,6 +1093,7 @@ function calc(o){
   if(o.aItem==="Lentes Especiales"&&!phys)post*=1.1;
   if(o.aItem==="Cinturón de Experto"&&e>1)post*=1.2;
   if(TYPE_ITEM[o.aItem]===mType)post*=1.2;
+  if(o.aItem==="Gema Normal"&&mType==="NOR")post*=1.3;
   // objetos del defensor
   if(RES_BERRY[o.dItem]===mType&&e>1)post*=.5;
   if(o.aSta==="quemado"&&phys&&o.aAb!=="guts")post*=.5;   // la quemadura baja SOLO el daño físico
@@ -1206,6 +1257,36 @@ function applyMegaAbilities(d){
     if(sp&&sp.a&&sp.a.length)ABIL[megaKey]=sp.a.map(slugify);
   }
 }
+/** Completa IT, MEGA y ABIL_I18N con lo que trae dex.json, para que una
+    temporada nueva entre con datos y sin tocar este archivo. Una piedra se
+    reconoce por especie base y sufijo X/Y/Z, no por nombre: así «Lucarionite»
+    cae en la clave vieja «Lucarita» en vez de duplicarla. Las stats de la mega
+    siempre salen del dex. Las nuevas usan 95xxxx, rango que loadDex() no toca.
+    Misma regla en completar_tablas() de build_meta.py. */
+function registerDexItems(d){
+  const suf=k=>(/ ([XYZ])$/.exec(k)||["",""])[1].toLowerCase();
+  const porForma={};
+  for(const k in MEGA)porForma[MEGA[k][1]+suf(k)]=k;
+  (d.megas||[]).forEach(m=>{
+    const b=d.species[m.base],g=d.species[m.mega]; if(!b||!g)return;
+    const sx=(/mega([xyz]?)$/.exec(m.mega)||["",""])[1];
+    const k=porForma[b.num+sx]||m.stone;
+    if(b.key&&b.key!==b.num){   // misma piedra, otra forma base
+      // Meowstic-F se elige; Tatsugiri-Droopy es cosmética y ya entró como base.
+      if(b.pick&&MEGA[k])(MEGA[k][2]=MEGA[k][2]||{})[b.key]=g.key;
+      return;
+    }
+    if(!MEGA[k])MEGA[k]=[950000+b.num*10+"xyz".indexOf(sx||"x")+(sx?1:0),b.num];
+    MEGA_EN[k]=m.stone;
+    SPD[MEGA[k][0]]=[g.n,...g.s,...g.t];
+    ABIL[MEGA[k][0]]=g.a.map(slugify);
+  });
+  (d.items||[]).forEach(en=>{
+    if(!IT.some(x=>x[1]===en)){IT.push([en,en,"x"]);ITEMS.push(en)}
+  });
+  for(const k in d.species)d.species[k].a.forEach(n=>{
+    const s=slugify(n); if(s&&!ABIL_I18N[s])ABIL_I18N[s]={en:n,es:n}});
+}
 function loadDex(){
   if(!has)return false;
   const raw=IO.loadDex();
@@ -1218,23 +1299,46 @@ function loadDex(){
   for(const k in d.species){
     const sp=d.species[k];
     // la forma base gana el número limpio; las alternativas van a 9xxxxx
-    const key = byNum[sp.num] ? 900000+sp.num*10+(Object.keys(byNum).length%10) : sp.num;
+    // dex.json trae la clave puesta (estable entre temporadas: se guarda en los
+    // equipos). El cálculo de al lado es para un dex viejo que no la traiga.
+    const key = sp.key || (byNum[sp.num] ? 900000+sp.num*10+(Object.keys(byNum).length%10) : sp.num);
+    if(sp.pick)FORMAS.add(key);
     byNum[key]=1;
     SPD[key]=[sp.n,...sp.s,...sp.t];
     ABIL[key]=sp.a.length?sp.a.map(slugify):["—"];
     SLUG[key]=k;
   }
   applyMegaAbilities(d);
+  registerDexItems(d);
+  // Las filas embebidas en español son el mismo movimiento: sin esto quedaban
+  // con los números viejos (Avalancha 90 % y Rock Slide 95 %).
+  const enEsp={};
+  for(const k in MV)if(MV[k][7]&&MV[k][7]!==k)enEsp[MV[k][7]]=k;
   // movimientos
   for(const k in d.moves){
     const m=d.moves[k];
     MV[m.n]=[m.p,m.t,m.c,m.r,m.pr,m.ac,m.d,m.n,m.pp||0];
     MVKEY[k]=m.n;
+    const es=MV[enEsp[m.n]];
+    if(es){es[0]=m.p;es[1]=m.t;es[2]=m.c;es[4]=m.pr;es[5]=m.ac;es[8]=m.pp||0}
   }
   LEARN=d.learnsets; DEX=d;
   return true;
 }
 const SLUG={}, MVKEY={};
+/** Formas que se eligen al armar el equipo (Rotom-Wash, Ninetales-Alola).
+    Las megas y las formas de combate (Aegislash-Blade) no están acá. */
+const FORMAS=new Set();
+const elegible=d=>d<900000||FORMAS.has(d);
+/** Número + nombre de forma que da SpriteMatcher ("wash", "paldea aqua",
+    "female") -> clave de esa forma, o el mismo número si no es elegible. */
+function dexConForma(num,form){
+  if(!form||!DEX)return num;
+  const base=SLUG[num]; if(!base)return num;
+  const suf={female:"f",jumbo:"super"}[form]||slugify(form);
+  const sp=DEX.species[base+suf];
+  return sp&&sp.pick&&sp.num===num?sp.key:num;
+}
 /** Movimientos que ESTA especie puede aprender. Vacío = no sabemos, mostrar todos. */
 function learnable(dex){
   if(!LEARN)return null;
@@ -1973,7 +2077,7 @@ const saveMy=()=>{if(!has)return;clearTimeout(tT);
 function boot(){
   loadTeams();
   if(has){
-    if(loadDex()){ DEXN=Object.keys(SPD).map(Number).filter(d=>d<900000)
+    if(loadDex()){ DEXN=Object.keys(SPD).map(Number).filter(elegible)
       .sort((a,b)=>S(a).n.localeCompare(S(b).n)); }
     try{META=JSON.parse(IO.loadMeta())||META}catch(e){}
     // v4 (sin event log) se acepta y se migra sola: Object.assign deja el
@@ -2176,10 +2280,10 @@ function findItemRaw(name){
   const t=name.toLowerCase();
   const hit=IT.find(x=>x[0].toLowerCase()===t||x[1].toLowerCase()===t);
   if(hit)return hit[0];
-  const meg=Object.keys(MEGA).find(k=>k.toLowerCase()===t);
+  const meg=Object.keys(MEGA).find(k=>k.toLowerCase()===t||(MEGA_EN[k]||"").toLowerCase()===t);
   if(meg)return meg;
   const entries=IT.flatMap(x=>[{key:x[0],label:x[0]},{key:x[0],label:x[1]}])
-    .concat(Object.keys(MEGA).map(k=>({key:k,label:k})));
+    .concat(Object.keys(MEGA).flatMap(k=>MEGA_EN[k]&&MEGA_EN[k]!==k?[{key:k,label:k},{key:k,label:MEGA_EN[k]}]:[{key:k,label:k}]));
   return closestMatch(name,entries);
 }
 function findItem(name){
@@ -2820,7 +2924,7 @@ function speciesFromTraits(abilName,moveNames){
   const ab=abilName&&findAbility(abilName);
   if(!ab)return null;
   let cand=Object.keys(ABIL).map(Number)
-    .filter(d=>d<900000&&(ABIL[d]||[]).includes(ab)&&S(d));
+    .filter(d=>elegible(d)&&(ABIL[d]||[]).includes(ab)&&S(d));
   if(!cand.length)return null;
   const mvs=(moveNames||[]).map(n=>n&&findMove(n)).filter(Boolean);
   if(mvs.length&&typeof learnable==="function"){
@@ -2853,7 +2957,7 @@ function speciesFromIcon(pos,icons,lineH){
     const d=Math.hypot((ic.x||0)-pos.x,(ic.y||0)-pos.y);
     if(d<bestD){bestD=d;best=ic}
   }
-  return (best&&bestD<=tol&&S(best.dex))?best.dex:null;
+  return (best&&bestD<=tol&&S(best.dex))?dexConForma(best.dex,best.form):null;
 }
 function finishOwnScan(){
   const moves=OCR_DRAFT[0]||[], stats=OCR_DRAFT[1]||[];
@@ -2873,7 +2977,12 @@ function finishOwnScan(){
     // más margen de error, dado que la geometría del recorte es una estimación
     // sin calibrar contra un dispositivo real) solo entra cuando hace falta.
     const porSprite=(!porTexto&&!porMote)?speciesFromIcon(mv.dexPos,OCR_ICONS,14):null;
-    const dex=porTexto||porMote||porSprite;
+    let dex=porTexto||porMote||porSprite;
+    // El juego escribe "Rotom" para todas sus formas: la forma la da el ícono.
+    if(porTexto&&porTexto<900000){
+      const ic=speciesFromIcon(mv.dexPos,OCR_ICONS,14);
+      if(ic>=900000&&DEX.species[SLUG[ic]].num===porTexto)dex=ic;
+    }
     if(porMote)mote.push(`Tarjeta ${i+1}: "${mv.dexName||"?"}" es un mote — deduje ${nm(porMote)} por su habilidad y sus ataques.`);
     if(porSprite)mote.push(`Tarjeta ${i+1}: no reconocí el texto — deduje ${nm(porSprite)} por su sprite.`);
     if(!dex){
@@ -3084,10 +3193,12 @@ const megaSpeed=m=>{
     vía la misma lógica que myDex() del lado propio). */
 function megaSpeedFoeRange(f){
   if(!f||!f.dex)return null;
-  const entry=Object.values(MEGA).find(g=>g[1]===f.dex);
-  if(!entry)return null;
-  const sp=S(entry[0]); if(!sp)return null;
-  return {min:stOf(sp.s[5],0,0.9),max:stOf(sp.s[5],SP_MAX,1.1)};
+  // Con varias megas posibles (Charizard X/Y, Garchomp y Garchomp Z) el rango
+  // las cubre a todas; si ya se vio la piedra, solo esa.
+  const una=megaDe(MEGA[f.item],f.dex);
+  const vel=(una?[una]:megasDe(f.dex)).map(S).filter(Boolean).map(x=>x.s[5]);
+  if(!vel.length)return null;
+  return {min:stOf(Math.min(...vel),0,0.9),max:stOf(Math.max(...vel),SP_MAX,1.1)};
 }
 /** Multiplicador de una fase de estadística (-6..+6), fórmula real del juego:
     positiva = (2+n)/2, negativa = 2/(2-n). n=0 (sin fase) da ×1. */
@@ -4329,7 +4440,7 @@ window.onScan=function(json){
   if(d.error){$("#body").insertAdjacentHTML("afterbegin",
     `<div class="card f"><div class="msg w">${esc(d.error)}</div></div>`);return}
   if(!d.team?.length)return;
-  B.team=d.team.map(x=>mkFoe(x.dex,x.confidence,x.shiny));
+  B.team=d.team.map(x=>mkFoe(dexConForma(x.dex,x.form),x.confidence,x.shiny));
   resetSpdWhatIf();
   // Un team preview nuevo es una partida nueva: los índices `foe` del log
   // anterior apuntarían a otros Pokémon. Se reinicia y el primer evento es
