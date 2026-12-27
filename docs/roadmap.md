@@ -469,7 +469,7 @@ Angel planteó una intención a futuro — un fork de diseño del producto, mism
 
 ### Pantalla de inicio nueva — 2026-12-26
 
-Pedido de Angel. `home.html` + puente `Home` (decisión #28), estado del servicio (`off`/`on`/`cut`), elección de equipo, apertura y abrir el juego desde el botón. Plan y maqueta en `docs/pantalla-inicio/`.
+Pedido de Angel. `home.html` + puente `Home` (decisión #28), estado del servicio (`off`/`on`/`cut`), elección de equipo, apertura y abrir el juego desde el botón. Plan y maqueta en `docs/pantalla-inicio/`. Verificado en el SM-A556E: activar, elegir equipo y volver a autorizar tras cortar la captura (con escaneo). Sin probar en el teléfono: el botón «Apagar el HUD», permisos desde cero y letra grande.
 
 ## Fase 4 — Memoria y análisis post-combate
 
